@@ -7,13 +7,11 @@ repo_url: https://github.com/fontlaborg/ornotto
 repo_name: fontlaborg/ornotto
 edit_uri: edit/main/src_docs/md/
 copyright: Copyright &copy; 2026 Fontlab Ltd. Text and data CC BY 4.0, code Apache-2.0.
-
 docs_dir: md
 site_dir: ../docs
 use_directory_urls: true
 exclude_docs: |
   tables/
-
 theme:
   name: materialx
   custom_dir: overrides
@@ -31,7 +29,6 @@ theme:
     - scheme: default
       primary: black
       accent: red
-
 nav:
   - Home: index.md
   - Results:
@@ -54,7 +51,6 @@ nav:
       - 10. The ornotto package: 10-package.md
       - 11. Typed decisions and pydantic-ai: 11-typed.md
       - 12. Choosing, building and contributing: 12-choosing.md
-
 markdown_extensions:
   - abbr
   - admonition
@@ -83,10 +79,8 @@ markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tabbed:
       alternate_style: true
-
 plugins:
   - search
-
 extra_css:
   - https://i.fontlab.com/fltheme26/1.0.0/components.css
   - https://i.fontlab.com/fltheme26/1.0.0/theme.css

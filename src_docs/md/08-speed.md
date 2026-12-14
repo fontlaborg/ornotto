@@ -13,12 +13,12 @@ A decision costs one forward pass over the prompt and nothing more: no readout i
 
 The DreamBlooms conversion of decider-0.8b (`decider-0.8b-q8_0.gguf`) ran in four setups. Times are the mean client wall-clock per query over the 67 translated queries, HTTP included, on an Apple M4 Max:
 
-| Engine | ms/query | Translated | Load ms |
-|---|---|---|---|
-| pcdServer | 28.3 | 55/67 | 78 |
-| dohnuts (Metal) | 52.2 | 62/67 | |
-| slot (llama-server) | 65.1 | 62/67 | 689 |
-| dohnuts (CPU, 8 threads) | 275.2 | 62/67 | |
+| Engine                   | ms/query | Translated | Load ms |
+| ------------------------ | -------- | ---------- | ------- |
+| pcdServer                | 28.3     | 55/67      | 78      |
+| dohnuts (Metal)          | 52.2     | 62/67      |         |
+| slot (llama-server)      | 65.1     | 62/67      | 689     |
+| dohnuts (CPU, 8 threads) | 275.2    | 62/67      |         |
 
 A separate run of the same four setups earlier that day measured 28.5, 51.9, 65.4 and 272.9 ms, so the ordering and the gaps are stable. The load column is empty for dohnuts because those servers were started before the timed run; model load is excluded from every ms/query figure.
 
@@ -79,20 +79,20 @@ We contributed prefix reuse upstream as [DreamBlooms/dohnuts.cpp#1](https://gith
 
 Measured on an Apple M4 Max with the DreamBlooms decider-0.8b and kev-0.8b Q8_0 files, a state of about 190 tokens, medians of three or four requests:
 
-| Profile | Device | Request | Before (ms) | After (ms) | Speedup |
-|---|---|---|---:|---:|---:|
-| decider | Metal | 1 question | 34 | 34 | 1.0x |
-| decider | Metal | 3 questions (7 rows) | 230 | 121 | 1.9x |
-| decider | Metal | 2 questions, state seen before | 65 | 28 | 2.3x |
-| decider | CPU | 1 question | 184 | 186 | 1.0x |
-| decider | CPU | 3 questions (7 rows) | 1197 | 379 | 3.2x |
-| decider | CPU | 2 questions, state seen before | 345 | 73 | 4.7x |
-| kev | Metal | 1 question | 45 | 45 | 1.0x |
-| kev | Metal | 3 questions (7 rows) | 127 | 80 | 1.6x |
-| kev | Metal | 2 questions, state seen before | 85 | 32 | 2.7x |
-| kev | CPU | 1 question | 242 | 233 | 1.0x |
-| kev | CPU | 3 questions (7 rows) | 647 | 298 | 2.2x |
-| kev | CPU | 2 questions, state seen before | 431 | 74 | 5.8x |
+| Profile | Device | Request                        | Before (ms) | After (ms) | Speedup |
+| ------- | ------ | ------------------------------ | ----------: | ---------: | ------: |
+| decider | Metal  | 1 question                     |          34 |         34 |    1.0x |
+| decider | Metal  | 3 questions (7 rows)           |         230 |        121 |    1.9x |
+| decider | Metal  | 2 questions, state seen before |          65 |         28 |    2.3x |
+| decider | CPU    | 1 question                     |         184 |        186 |    1.0x |
+| decider | CPU    | 3 questions (7 rows)           |        1197 |        379 |    3.2x |
+| decider | CPU    | 2 questions, state seen before |         345 |         73 |    4.7x |
+| kev     | Metal  | 1 question                     |          45 |         45 |    1.0x |
+| kev     | Metal  | 3 questions (7 rows)           |         127 |         80 |    1.6x |
+| kev     | Metal  | 2 questions, state seen before |          85 |         32 |    2.7x |
+| kev     | CPU    | 1 question                     |         242 |        233 |    1.0x |
+| kev     | CPU    | 3 questions (7 rows)           |         647 |        298 |    2.2x |
+| kev     | CPU    | 2 questions, state seen before |         431 |         74 |    5.8x |
 
 The gain grows with the number of rows and the length of the state, and it is largest on the CPU, where prefill is most expensive.
 
@@ -136,24 +136,24 @@ So there are now two layers of reuse in upstream dohnuts. Within one request, ro
 Two further upstream changes affect speed. On 2026-09-29 dohnuts gained a `--flash-attn` switch that takes `true`, `false` or `auto`, with `auto` as the default; `auto` leaves the choice to llama.cpp, which enables flash attention when the active device supports it.[^flash] The same day it added a new Dohnuts-family model, Linnaeus-0.1.0-2B ([chapter 4](04-models.md#dohnuts)).
 
 !!! note "Measured before the upstream changes"
-    Every dohnuts number in this book was measured on the pull request branch, before the cross-call cache and the flash-attention switch existed upstream. The `ornotto` submodule still follows that branch. After the submodule moves to upstream, the dohnuts rows need to be measured again: the new cache overlaps the one in the pull request, and the `auto` default lets the backend turn flash attention on when the device supports it.
+Every dohnuts number in this book was measured on the pull request branch, before the cross-call cache and the flash-attention switch existed upstream. The `ornotto` submodule still follows that branch. After the submodule moves to upstream, the dohnuts rows need to be measured again: the new cache overlaps the one in the pull request, and the `auto` default lets the backend turn flash attention on when the device supports it.
 
 ## Load time and the latency floor
 
 Load time is paid once per process, but it decides whether an engine suits a command-line tool that starts cold. From the benchmark's load column:
 
-| Engine and model | Load ms | ms/query | Translated |
-|---|---|---|---|
-| pcdServer, decider-0.8b (DreamBlooms q8) | 78 | 28.3 | 55/67 |
-| pcdServer, Qwen3.5-4B-Hmm q4 | 296 | 92.6 | 64/67 |
-| slot, decider-0.8b (DreamBlooms q8) | 689 | 65.1 | 62/67 |
-| laya, MLX | 1,797 | 6.9 | 52/67 |
-| laya, Core ML on the Neural Engine (compact prompt) | 20,130 | 4.2 | 47/67 |
-| decider-4b, PyTorch | 16,802 | 348.2 | 63/67 |
-| GLiNER2.5-Decide, Core AI | 3,378 | 26.9 | 61/67 |
-| GLiNER2.5-Decide, Core ML (fixed 256 tokens) | 82,062 | 349.1 | 61/67 |
-| GLiNER2.5-Decide, Core ML CPU/GPU (fixed 256 tokens) | 13,151 | 21.9 | 61/67 |
-| Julia-1, MLX | 1,866 | 6.8 | 31/67 |
+| Engine and model                                     | Load ms | ms/query | Translated |
+| ---------------------------------------------------- | ------- | -------- | ---------- |
+| pcdServer, decider-0.8b (DreamBlooms q8)             | 78      | 28.3     | 55/67      |
+| pcdServer, Qwen3.5-4B-Hmm q4                         | 296     | 92.6     | 64/67      |
+| slot, decider-0.8b (DreamBlooms q8)                  | 689     | 65.1     | 62/67      |
+| laya, MLX                                            | 1,797   | 6.9      | 52/67      |
+| laya, Core ML on the Neural Engine (compact prompt)  | 20,130  | 4.2      | 47/67      |
+| decider-4b, PyTorch                                  | 16,802  | 348.2    | 63/67      |
+| GLiNER2.5-Decide, Core AI                            | 3,378   | 26.9     | 61/67      |
+| GLiNER2.5-Decide, Core ML (fixed 256 tokens)         | 82,062  | 349.1    | 61/67      |
+| GLiNER2.5-Decide, Core ML CPU/GPU (fixed 256 tokens) | 13,151  | 21.9     | 61/67      |
+| Julia-1, MLX                                         | 1,866   | 6.8      | 31/67      |
 
 The laya rows are the latency floor of this benchmark. laya-multilingual reads its input in one encoder pass and never decodes ([chapter 3](03-engines.md#laya)). On MLX it answers in 6.9 ms; exported to Core ML for the Neural Engine it answers in 4.2 ms, with a 96-token budget that forced a compact prompt and cost five answers. Both land at 47 to 52 of 67, 10 to 15 answers below decider-0.8b's 62. If you need a decision per keystroke, that is the trade; for anything slower than that, the decoder models are better value. Julia-1, a smaller multilingual encoder, is as fast as laya on MLX and scores 31. GLiNER2.5-Decide on Core ML CPU/GPU is the exception in the middle: 61/67 on translated text in 21.9 ms, but it reads English only. The hosted jev takes 466 ms per query, the round trip to its API included.
 
@@ -161,27 +161,27 @@ The laya rows are the latency floor of this benchmark. laya-multilingual reads i
 
 The second benchmark round brought runtimes that the first did not have, and the same weights again cost very different amounts of time depending on where they run. Times are ms per translated query, load excluded; the load column is the separate load or preload time.
 
-| Engine or runtime | Method | ms/query | Load ms | Translated |
-|---|---|---:|---:|---|
-| Core AI | GLiNER2.5-Decide, fp16 | 26.9 | 3,378 | 61/67 |
-| ONNX Runtime, CPU | GLiNER2.5-Decide, fp32 | 67.3 | 4,607 | 61/67 |
-| Core ML | GLiNER2.5-Decide, fp16, 256 tokens | 349.1 | 82,062 | 61/67 |
-| Core ML CPU/GPU | GLiNER2.5-Decide, fp16, 256 tokens | 21.9 | 13,151 | 61/67 |
-| ONNX Runtime, CPU | laya-multilingual, fp32 | 24.7 | 1,578 | 52/67 |
-| ONNX Runtime, CPU | laya-multilingual, fp16 | 57.6 | 1,067 | 52/67 |
-| ollaya (MLX) | `laya:multilingual` | 12.3 | 1,217 | 52/67 |
-| ollaya (ONNX Runtime, CPU) | `decider:0.8b` | 284.8 | 7,924 | 61/67 |
-| ollaya (ONNX Runtime, CPU) | `kev:0.8b` | 268.2 | 4,848 | 60/67 |
-| ollaya (llama.cpp, Metal) | `winnow:12b` | 891.1 | 36,488 | 64/67 |
-| ollaya (ONNX Runtime, CPU) | `clm:8b` | 1,677.9 | 49,184 | 39/67 |
-| llama.cpp embeddings + head | Jev-Omni `q3` | 1,222.3 | 1,411 | 64/67 |
-| MLX | Jev-Omni `4bit` | 780.1 | | 61/67 |
-| MLX | APUS-OpenJev 35B-A3B `4bit` | 250.0 | 27,426 | 63/67 |
-| pcdServer | APUS-OpenJev 35B-A3B `q4` | 296.8 | 338 | 63/67 |
-| System One server | NeoHorse-Jev-4B `q8` | 273.1 | | 64/67 |
-| System One server | CLM-v0.1-8B `q8` | 107.6 | | 39/67 |
-| System One server | leo-1.7b | 136.2 | | 57/67 |
-| System One server | lev (4B) | 2,203.8 | | 63/67 |
+| Engine or runtime           | Method                             | ms/query | Load ms | Translated |
+| --------------------------- | ---------------------------------- | -------: | ------: | ---------- |
+| Core AI                     | GLiNER2.5-Decide, fp16             |     26.9 |   3,378 | 61/67      |
+| ONNX Runtime, CPU           | GLiNER2.5-Decide, fp32             |     67.3 |   4,607 | 61/67      |
+| Core ML                     | GLiNER2.5-Decide, fp16, 256 tokens |    349.1 |  82,062 | 61/67      |
+| Core ML CPU/GPU             | GLiNER2.5-Decide, fp16, 256 tokens |     21.9 |  13,151 | 61/67      |
+| ONNX Runtime, CPU           | laya-multilingual, fp32            |     24.7 |   1,578 | 52/67      |
+| ONNX Runtime, CPU           | laya-multilingual, fp16            |     57.6 |   1,067 | 52/67      |
+| ollaya (MLX)                | `laya:multilingual`                |     12.3 |   1,217 | 52/67      |
+| ollaya (ONNX Runtime, CPU)  | `decider:0.8b`                     |    284.8 |   7,924 | 61/67      |
+| ollaya (ONNX Runtime, CPU)  | `kev:0.8b`                         |    268.2 |   4,848 | 60/67      |
+| ollaya (llama.cpp, Metal)   | `winnow:12b`                       |    891.1 |  36,488 | 64/67      |
+| ollaya (ONNX Runtime, CPU)  | `clm:8b`                           |  1,677.9 |  49,184 | 39/67      |
+| llama.cpp embeddings + head | Jev-Omni `q3`                      |  1,222.3 |   1,411 | 64/67      |
+| MLX                         | Jev-Omni `4bit`                    |    780.1 |         | 61/67      |
+| MLX                         | APUS-OpenJev 35B-A3B `4bit`        |    250.0 |  27,426 | 63/67      |
+| pcdServer                   | APUS-OpenJev 35B-A3B `q4`          |    296.8 |     338 | 63/67      |
+| System One server           | NeoHorse-Jev-4B `q8`               |    273.1 |         | 64/67      |
+| System One server           | CLM-v0.1-8B `q8`                   |    107.6 |         | 39/67      |
+| System One server           | leo-1.7b                           |    136.2 |         | 57/67      |
+| System One server           | lev (4B)                           |  2,203.8 |         | 63/67      |
 
 Three things stand out.
 
@@ -193,24 +193,24 @@ Three things stand out.
 
 Decision models were sold on speed from the first day, and September 2026 produced many latency figures. None of them was measured the way the tables above were. They come from other machines, other prompts, other numbers of options, and different ideas of where the clock starts and stops. They are collected here, apart from our measurements, so that each keeps its context.
 
-| Source | Model or service | Claimed latency | Context as stated | Date |
-|---|---|---|---|---|
-| TypeSafe blog[^ts-launch] | jev, hosted | 70 to 500 ms | end to end, vendor claim | 2026-09-15 |
-| typed-decisions dataset card[^typed] | jev 1.13.0, hosted | 710 ms p50 | the card's client, measured 2026-09-18 | read 2026-09-30 |
-| typed-decisions dataset card[^typed] | meraGPT Decider 1, hosted | 526 ms p50 | the card's client | read 2026-09-30 |
-| typed-decisions dataset card[^typed] | Liquid AI d1, hosted | 525 ms p50 | the card's client, measured 2026-09-30 | read 2026-09-30 |
-| The New Stack on OpenAI DevDay[^openai] | OpenAI Decision API on Luna | 150 ms | vendor claim, "compared to GPT-6 Luna, which would take 1.6 seconds" | 2026-09-29 |
-| laya-mlx README[^laya-ports] | laya on MLX | 7 to 14 ms | "short decisions on M3 Max" | 2026-09-19 onwards |
-| laya-coreml README[^laya-ports] | laya on Core ML | about 5 ms | "short decisions on M3 Max", Neural Engine | 2026-09-19 onwards |
-| Jeff README[^jeff] | Jeff 0.8B | 28 ms | Apple M4 Max, MLX | 2026-09-28 |
-| Red Hat Developer[^redhat] | djev on vLLM | 35 to 60 ms | single step on vLLM, Red Hat's measurement | 2026-09-28 |
+| Source                                  | Model or service            | Claimed latency | Context as stated                                                    | Date               |
+| --------------------------------------- | --------------------------- | --------------- | -------------------------------------------------------------------- | ------------------ |
+| TypeSafe blog[^ts-launch]               | jev, hosted                 | 70 to 500 ms    | end to end, vendor claim                                             | 2026-09-15         |
+| typed-decisions dataset card[^typed]    | jev 1.13.0, hosted          | 710 ms p50      | the card's client, measured 2026-09-18                               | read 2026-09-30    |
+| typed-decisions dataset card[^typed]    | meraGPT Decider 1, hosted   | 526 ms p50      | the card's client                                                    | read 2026-09-30    |
+| typed-decisions dataset card[^typed]    | Liquid AI d1, hosted        | 525 ms p50      | the card's client, measured 2026-09-30                               | read 2026-09-30    |
+| The New Stack on OpenAI DevDay[^openai] | OpenAI Decision API on Luna | 150 ms          | vendor claim, "compared to GPT-6 Luna, which would take 1.6 seconds" | 2026-09-29         |
+| laya-mlx README[^laya-ports]            | laya on MLX                 | 7 to 14 ms      | "short decisions on M3 Max"                                          | 2026-09-19 onwards |
+| laya-coreml README[^laya-ports]         | laya on Core ML             | about 5 ms      | "short decisions on M3 Max", Neural Engine                           | 2026-09-19 onwards |
+| Jeff README[^jeff]                      | Jeff 0.8B                   | 28 ms           | Apple M4 Max, MLX                                                    | 2026-09-28         |
+| Red Hat Developer[^redhat]              | djev on vLLM                | 35 to 60 ms     | single step on vLLM, Red Hat's measurement                           | 2026-09-28         |
 
 Read the table as a list of what each author saw, not as a ranking. The hosted rows include a network round trip of unknown length, and our own figure for jev, 466 ms per query ([chapter 6](06-results.md)), includes ours. The local rows differ in hardware (M3 Max, M4 Max, a server GPU), in the prompt, and in what "a decision" contains: the laya ports speak of short decisions, and the router question here carries five options with a description each. The closest comparison the tables above allow is our own laya run on the same kind of hardware: 6.9 ms on MLX and 4.2 ms on the Neural Engine with a compact prompt ([load time and the latency floor](#load-time-and-the-latency-floor)).
 
 Hosted speed also depends on how busy the service is. On 2026-09-18, three days after launch, TechCrunch reported that jev's API briefly failed under demand.[^techcrunch] TypeSafe's documentation lists rate limits of 100K tokens per second and 40 requests per second.[^ts-models] A local engine has no queue but its own, and no limit but the machine.
 
 !!! quote "How it looked from the outside"
-    Our contribution to dohnuts, the prefix reuse described above, was a pull request opened late on 2026-09-23. It was merged the next morning with a one-line review, "lgtm, thank you very much." Eight minutes after the merge the maintainer pushed a commit that took the same checkpoint cache and applied it across calls to every model family the server runs. Most projects in this field were days old that month, and the code moved while it was being measured: the dohnuts rows in this chapter were measured before either commit.[^pr1][^upstream-cache]
+Our contribution to dohnuts, the prefix reuse described above, was a pull request opened late on 2026-09-23. It was merged the next morning with a one-line review, "lgtm, thank you very much." Eight minutes after the merge the maintainer pushed a commit that took the same checkpoint cache and applied it across calls to every model family the server runs. Most projects in this field were days old that month, and the code moved while it was being measured: the dohnuts rows in this chapter were measured before either commit.[^pr1][^upstream-cache]
 
 ## Memory: one model at a time
 
@@ -263,17 +263,17 @@ The `ornotto` package applies the same discipline to itself. Each `Decider` shar
 - **Hosted decision services** multiplied. OpenAI announced a Decision API with a 150 ms claim on 2026-09-29, and Liquid AI's d1 and meraGPT's Decider 1 joined jev on the typed-decisions board with p50 latencies near 525 ms ([speed claims by others](#speed-claims-by-others)).
 - **The September timings** use engine builds pinned to llama.cpp v0.4.1 of 2026-09-14. The October dohnuts additions use `7fe450e` (0.5.0-dev), while pcdServer retains v0.4.1; those new rows do not revise the older timings ([chapter 3](03-engines.md)).
 
-[^pr1]: DreamBlooms/dohnuts.cpp, pull request #1, "Reuse the state prefix across side-model rows", opened 2026-09-23, merged 2026-09-24. <https://github.com/DreamBlooms/dohnuts.cpp/pull/1>
-[^upstream-cache]: DreamBlooms/dohnuts.cpp, commit `60d247e5`, "Cache decoded state prefixes across calls", 2026-09-24. <https://github.com/DreamBlooms/dohnuts.cpp/commit/60d247e5362e233fac94bdf19b74c9f7bf395704>
-[^flash]: DreamBlooms/dohnuts.cpp, commit `4ba1cf5`, "Make Flash Attention a --flash-attn[=true|false|auto] switch", 2026-09-29. <https://github.com/DreamBlooms/dohnuts.cpp/commits/main>
-[^ts-launch]: Diogo Almeida, TypeSafe, "Introducing System One Models & Jev", 2026-09-15. <https://typesafe.ai/blog/introducing-system-one-models-and-jev>
-[^ts-models]: TypeSafe, "Models", documentation, read 2026-09-30. <https://docs.typesafe.ai/models>
-[^typed]: LocalLLaMA, "typed-decisions" dataset card, Hugging Face, read 2026-09-30. <https://huggingface.co/datasets/LocalLLaMA/typed-decisions>
-[^openai]: Frederic Lardinois, The New Stack, "OpenAI Decision API on Luna", 2026-09-29. <https://thenewstack.io/openai-decision-api-luna/>
-[^laya-ports]: mizorewww, laya-mlx and laya-coreml READMEs, read 2026-09-30. <https://github.com/mizorewww/laya-mlx>, <https://github.com/mizorewww/laya-coreml>
-[^jeff]: firelex, "jeff" README, read 2026-09-30. <https://github.com/firelex/jeff>
-[^redhat]: Lucas Wilkinson and Rob Greenberg, Red Hat Developer, "Run decision models on vLLM and Red Hat AI using DiffusionGemma", 2026-09-28. <https://developers.redhat.com/articles/2026/09/28/run-decision-model-vllm-and-red-hat-ai>
-[^techcrunch]: TechCrunch, "A new kind of AI model from a ChatGPT inventor is thrilling developers", 2026-09-18. <https://techcrunch.com/2026/09/18/a-new-kind-of-ai-model-from-a-chatgpt-inventor-is-thrilling-developers/>
+\[^pr1\]: DreamBlooms/dohnuts.cpp, pull request #1, "Reuse the state prefix across side-model rows", opened 2026-09-23, merged 2026-09-24. <https://github.com/DreamBlooms/dohnuts.cpp/pull/1>
+\[^upstream-cache\]: DreamBlooms/dohnuts.cpp, commit `60d247e5`, "Cache decoded state prefixes across calls", 2026-09-24. <https://github.com/DreamBlooms/dohnuts.cpp/commit/60d247e5362e233fac94bdf19b74c9f7bf395704>
+\[^flash\]: DreamBlooms/dohnuts.cpp, commit `4ba1cf5`, "Make Flash Attention a --flash-attn[=true|false|auto] switch", 2026-09-29. <https://github.com/DreamBlooms/dohnuts.cpp/commits/main>
+\[^ts-launch\]: Diogo Almeida, TypeSafe, "Introducing System One Models & Jev", 2026-09-15. <https://typesafe.ai/blog/introducing-system-one-models-and-jev>
+\[^ts-models\]: TypeSafe, "Models", documentation, read 2026-09-30. <https://docs.typesafe.ai/models>
+\[^typed\]: LocalLLaMA, "typed-decisions" dataset card, Hugging Face, read 2026-09-30. <https://huggingface.co/datasets/LocalLLaMA/typed-decisions>
+\[^openai\]: Frederic Lardinois, The New Stack, "OpenAI Decision API on Luna", 2026-09-29. <https://thenewstack.io/openai-decision-api-luna/>
+\[^laya-ports\]: mizorewww, laya-mlx and laya-coreml READMEs, read 2026-09-30. <https://github.com/mizorewww/laya-mlx>, <https://github.com/mizorewww/laya-coreml>
+\[^jeff\]: firelex, "jeff" README, read 2026-09-30. <https://github.com/firelex/jeff>
+\[^redhat\]: Lucas Wilkinson and Rob Greenberg, Red Hat Developer, "Run decision models on vLLM and Red Hat AI using DiffusionGemma", 2026-09-28. <https://developers.redhat.com/articles/2026/09/28/run-decision-model-vllm-and-red-hat-ai>
+\[^techcrunch\]: TechCrunch, "A new kind of AI model from a ChatGPT inventor is thrilling developers", 2026-09-18. <https://techcrunch.com/2026/09/18/a-new-kind-of-ai-model-from-a-chatgpt-inventor-is-thrilling-developers/>
 
 ## Saved device comparisons in October
 

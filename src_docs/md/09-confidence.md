@@ -26,18 +26,18 @@ The two best-documented cases of September 2026 sit at opposite ends.
 
 Other people's figures, as reported on the board and in the paper. They are not comparable with the router-set numbers in this chapter.
 
-| Source | Model | Accuracy | KL from gold | Brier | ECE |
-|---|---|---|---|---|---|
-| typed-decisions card, read 2026-09-30 | meraGPT Decider 1 (`sd-1`) | 0.768 | 0.096 | 0.052 | 0.180 |
-| typed-decisions card, read 2026-09-30 | Liquid AI d1, measured 2026-09-30 | 0.742 | 0.475 | 0.155 | 0.124 |
-| typed-decisions card, read 2026-09-30 | jev 1.13.0, measured 2026-09-18 | 0.727 | 1.442 | 0.148 | 0.144 |
-| typed-decisions card, read 2026-09-30 | prior (label frequencies only) | 0.470 | 0.347 | 0.189 | 0.088 |
-| arXiv 2609.33843, 2026-09-27 | laya | 0.767 | | | 0.214 |
+| Source                                | Model                             | Accuracy | KL from gold | Brier | ECE   |
+| ------------------------------------- | --------------------------------- | -------- | ------------ | ----- | ----- |
+| typed-decisions card, read 2026-09-30 | meraGPT Decider 1 (`sd-1`)        | 0.768    | 0.096        | 0.052 | 0.180 |
+| typed-decisions card, read 2026-09-30 | Liquid AI d1, measured 2026-09-30 | 0.742    | 0.475        | 0.155 | 0.124 |
+| typed-decisions card, read 2026-09-30 | jev 1.13.0, measured 2026-09-18   | 0.727    | 1.442        | 0.148 | 0.144 |
+| typed-decisions card, read 2026-09-30 | prior (label frequencies only)    | 0.470    | 0.347        | 0.189 | 0.088 |
+| arXiv 2609.33843, 2026-09-27          | laya                              | 0.767    |              |       | 0.214 |
 
 The board's own ranking uses accuracy, and the calibration columns tell a different story. In this table Decider 1 has the lowest KL and Brier score but not the lowest ECE, and the prior, which knows nothing about any input, has the lowest ECE of all. One calibration number is not enough to choose a model by, and a low ECE on its own can mean the model has learned to hedge.
 
 !!! quote "How it looked from the outside"
-    On the Hacker News thread for ollaya on 2026-09-25, one commenter, george_max, compared the two: "Laya performs significantly worse. It's less confident and often makes wrong decisions with more complex queries."[^hn-ollaya] The paper two days later measured the first half of that sentence. On the router set here, laya-multilingual scores 52/67, ten answers below decider-0.8b ([chapter 6](06-results.md)).
+On the Hacker News thread for ollaya on 2026-09-25, one commenter, george_max, compared the two: "Laya performs significantly worse. It's less confident and often makes wrong decisions with more complex queries."[^hn-ollaya] The paper two days later measured the first half of that sentence. On the router set here, laya-multilingual scores 52/67, ten answers below decider-0.8b ([chapter 6](06-results.md)).
 
 ### Temperature is one number
 
@@ -55,11 +55,11 @@ dohnuts reads the temperature from the model's profile JSON and applies it befor
 
 These are the 67 router queries answered by decider-0.8b on dohnuts (Metal), grouped by top probability. The file is DreamBlooms' `Q8_0` conversion, the one `ornotto` registers. First with translation:
 
---8<-- "tables/calibration-translated.html"
+--8\<-- "tables/calibration-translated.html"
 
 And on the original text:
 
---8<-- "tables/calibration-direct.html"
+--8\<-- "tables/calibration-direct.html"
 
 Pooled over both runs, answers at 0.95 and above were right 97 percent of the time (61 of 63), answers from 0.8 to 0.95 were right 85 percent of the time (28 of 33), answers from 0.6 to 0.8 were right 95 percent of the time (19 of 20), and answers below 0.6 were right 83 percent of the time (15 of 18). The top band keeps its promise, but the order below it is loose: the 0.6 to 0.8 band is more reliable than its probability says, and more reliable than the band above it. With 67 queries per run the bands hold 8 to 32 answers each, so one answer moves a band by several percentage points. The signal separates the very confident answers from the rest, and says little about which of the others are wrong.
 
@@ -76,11 +76,11 @@ A gate asks the fast model first and sends the query to the slow one only when t
 
 With translation:
 
---8<-- "tables/cascade-translated.html"
+--8\<-- "tables/cascade-translated.html"
 
 On the original text:
 
---8<-- "tables/cascade-direct.html"
+--8\<-- "tables/cascade-direct.html"
 
 The two runs lead to different decisions.
 
@@ -91,7 +91,7 @@ The two runs lead to different decisions.
 Some of decider's errors sit where a useful threshold cannot reach them, because decider is sure of them. "Show me how a glyph is stored in a VFJ file" (a docs question) got vfj at 0.99, above every threshold in the tables. "Can FontLab batch rename glyphs?" (also docs) got python at 0.94, and falls back only below 0.95, where the gate is already slower than Qwen3.5-4B-Hmm alone. Both are questions about FontLab, worded with the vocabulary of the task they are not, and Qwen3.5-4B-Hmm answers both correctly. "How do I write a liga feature?" (docs) got fea at 0.86, and falling back does not help: Qwen3.5-4B-Hmm answers fea too.
 
 !!! warning "Read these gains with care"
-    The thresholds were chosen on the same 67 queries they are scored on, and the direct run uses the same queries as the translated run, so neither is a held-out test. A gate also needs both models loaded at once (about 0.8 GB plus 4.5 GB here), and no benchmark run has measured the two servers running side by side.
+The thresholds were chosen on the same 67 queries they are scored on, and the direct run uses the same queries as the translated run, so neither is a held-out test. A gate also needs both models loaded at once (about 0.8 GB plus 4.5 GB here), and no benchmark run has measured the two servers running side by side.
 
 ### Confident errors do not fall back
 
@@ -146,7 +146,7 @@ If you run the two models as a pydantic-ai chain instead, [chapter 11](11-typed.
 
 Some queries defeat most of the 300 classifiers, and they are worth reading because they show where the task definition, not the model, is weak. The table lists every query with the share of classifiers that got it right, translated and direct, and jev's answer on the translated text. It opens with the hardest.
 
---8<-- "tables/queries.html"
+--8\<-- "tables/queries.html"
 
 The three hardest:
 
@@ -169,12 +169,12 @@ Two things happened after our run that bear on this. On 2026-09-29 laya's releas
 - **Temperatures got richer.** decider-ai 1.8.0 lets the temperature depend on the number of options, and kev published fitted temperatures for each size. dohnuts reads whatever the checkpoint's profile holds, so a newer checkpoint may shift a threshold you tuned on an older one ([chapter 4](04-models.md#decider)).
 - **laya added abstention** in v0.3.22, after the benchmark run.
 
-[^typed]: LocalLLaMA, "typed-decisions" dataset card, Hugging Face, read 2026-09-30. <https://huggingface.co/datasets/LocalLLaMA/typed-decisions>
-[^laya-repro]: Gowthamkumar Nandakishore, "Laya as a Typed Probabilistic Assessor: An Independent Reproduction and a Preregistered Study of Calibration and Selective Escalation", arXiv 2609.33843, 2026-09-27. <https://arxiv.org/abs/2609.33843>
-[^hn-ollaya]: Hacker News, "Ollaya – Ollama for open-source, Jev-style decision models", comment by george_max, 2026-09-25. <https://news.ycombinator.com/item?id=49848269>
-[^decider]: Mapika, "decider" README, read 2026-09-30. <https://github.com/Mapika/decider>
-[^kev]: Jared Palmer, "kev" README, read 2026-09-30. <https://github.com/jaredpalmer/kev>
-[^jevadv]: Jianyi Hu et al., "JevAdvBench: A Benchmark and Black-Box Attacks for Reinforcement Learning for Calibrated Decisions Models", arXiv 2609.31142, 2026-09-25. <https://arxiv.org/abs/2609.31142>
-[^rao]: Delip Rao and Chris Callison-Burch, "JEV vs. LLMs as Rubric Judges: Cheaper, Faster, and Wrong in the Same Places", arXiv 2609.29769, 2026-09-24. <https://arxiv.org/abs/2609.29769>
-[^laya-rel]: NandhaKishorM/laya, release v0.3.22, 2026-09-29. <https://github.com/NandhaKishorM/laya/releases>
-[^sys1cal]: Riccardo Porcedda, "Jev thinks \"I don't know'', but doesn't say it: Introducing Sys1Cal-v1 Dataset for Probability Calibration", arXiv 2609.35342, 2026-09-28. <https://arxiv.org/abs/2609.35342>
+\[^typed\]: LocalLLaMA, "typed-decisions" dataset card, Hugging Face, read 2026-09-30. <https://huggingface.co/datasets/LocalLLaMA/typed-decisions>
+\[^laya-repro\]: Gowthamkumar Nandakishore, "Laya as a Typed Probabilistic Assessor: An Independent Reproduction and a Preregistered Study of Calibration and Selective Escalation", arXiv 2609.33843, 2026-09-27. <https://arxiv.org/abs/2609.33843>
+\[^hn-ollaya\]: Hacker News, "Ollaya – Ollama for open-source, Jev-style decision models", comment by george_max, 2026-09-25. <https://news.ycombinator.com/item?id=49848269>
+\[^decider\]: Mapika, "decider" README, read 2026-09-30. <https://github.com/Mapika/decider>
+\[^kev\]: Jared Palmer, "kev" README, read 2026-09-30. <https://github.com/jaredpalmer/kev>
+\[^jevadv\]: Jianyi Hu et al., "JevAdvBench: A Benchmark and Black-Box Attacks for Reinforcement Learning for Calibrated Decisions Models", arXiv 2609.31142, 2026-09-25. <https://arxiv.org/abs/2609.31142>
+\[^rao\]: Delip Rao and Chris Callison-Burch, "JEV vs. LLMs as Rubric Judges: Cheaper, Faster, and Wrong in the Same Places", arXiv 2609.29769, 2026-09-24. <https://arxiv.org/abs/2609.29769>
+\[^laya-rel\]: NandhaKishorM/laya, release v0.3.22, 2026-09-29. <https://github.com/NandhaKishorM/laya/releases>
+\[^sys1cal\]: Riccardo Porcedda, "Jev thinks "I don't know'', but doesn't say it: Introducing Sys1Cal-v1 Dataset for Probability Calibration", arXiv 2609.35342, 2026-09-28. <https://arxiv.org/abs/2609.35342>

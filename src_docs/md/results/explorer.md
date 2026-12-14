@@ -8,7 +8,7 @@ An extra correct answer can cost hundreds of milliseconds. Choose the score you 
 
 These are 320 recorded configurations, not 320 different models. Each point names its engine, quantization and execution device. Set **Direct** to compare original multilingual queries; its chart uses the recorded direct-mode latency. The translated-mode latency covers classification alone and excludes the translation step.
 
---8<-- "tables/explorer.html"
+--8\<-- "tables/explorer.html"
 
 ## OpenRouter: nine remote models, ten runs
 
@@ -18,7 +18,7 @@ All nine requested endpoints were measured on the same 67 queries, in translated
 
 Six endpoints use a native five-way **choice**. Respan's three endpoints support **noul** only: each request contains five independent yes/no questions using the same task descriptions. We choose the largest P(true), then normalize the five values for the routing report. This **noul OVR** readout is labelled separately; its values are not calibrated exclusive-choice probabilities. Choose **OpenRouter API** in the explorer's engine filter to select ten recorded runs of nine endpoints. Its table shows the readout for each run.
 
---8<-- "tables/remote.html"
+--8\<-- "tables/remote.html"
 
 ## Read the frontier
 
@@ -50,17 +50,16 @@ Qwen3.6 Splash was refused before loading: 33 GiB available versus the unchanged
 
 The GPU audit retains existing faster native alternatives for CPU dohnuts and Laya. ONNX CPU rows remain labelled CPU: a Core ML provider setting would permit fallback and needs a separately verified run. Automatic Core ML/Core AI placement stays A. Jev-Omni and Neutron now have separately measured GPU-head alternatives with probability agreement checks; their historical CPU-head rows remain. Lower-scoring CLM pipelines are not priority retries. GPU preference follows measured score and latency, not a launch flag.
 
-
 ## Three GPU provider and head comparisons
 
 All three completed configurations preserve every earlier result. Timings below
 exclude translation; the same frozen texts were used.
 
-| Configuration | Translated / direct correct | ms/query translated / direct | Retained comparison |
-| --- | --- | --- | --- |
-| GLiNER2.5-Decide, Core ML CPU/GPU | 61 / – | 21.9 / – | Automatic placement: 61 / – at 349.1 ms |
-| Jev-Omni Q3, last-token pooling and MLX head | 64 / 64 | 908.4 / 904.4 | GPU encoder, CPU head: 64 / 64 at 1222.3 ms translated |
-| Neutron multilingual Q4, MPS head | 54 / 51 | 50.3 / 49.4 | GPU encoder, CPU head: 54 / 51 at 42.7 ms translated |
+| Configuration                                | Translated / direct correct | ms/query translated / direct | Retained comparison                                    |
+| -------------------------------------------- | --------------------------- | ---------------------------- | ------------------------------------------------------ |
+| GLiNER2.5-Decide, Core ML CPU/GPU            | 61 / –                      | 21.9 / –                     | Automatic placement: 61 / – at 349.1 ms                |
+| Jev-Omni Q3, last-token pooling and MLX head | 64 / 64                     | 908.4 / 904.4                | GPU encoder, CPU head: 64 / 64 at 1222.3 ms translated |
+| Neutron multilingual Q4, MPS head            | 54 / 51                     | 50.3 / 49.4                  | GPU encoder, CPU head: 54 / 51 at 42.7 ms translated   |
 
 GLiNER is 15.9 times faster on this run with no changed answers; its largest
 probability difference is 0.0038. The compiled package permits CPU and GPU and

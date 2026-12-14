@@ -1,20 +1,20 @@
 [
- {
-  "detector": "lingua",
-  "correct": 63,
-  "mean_us": 481.10135,
-  "calls_per_s": 2078.56411
- },
- {
-  "detector": "papagan",
-  "correct": 43,
-  "mean_us": 11.057411,
-  "calls_per_s": 90437.084357
- },
- {
-  "detector": "majority",
-  "correct": 63,
-  "mean_us": 492.158761,
-  "calls_per_s": 2031.864672
- }
+	{
+		"detector": "lingua",
+		"correct": 63,
+		"mean_us": 481.10135,
+		"calls_per_s": 2078.56411
+	},
+	{
+		"detector": "papagan",
+		"correct": 43,
+		"mean_us": 11.057411,
+		"calls_per_s": 90437.084357
+	},
+	{
+		"detector": "majority",
+		"correct": 63,
+		"mean_us": 492.158761,
+		"calls_per_s": 2031.864672
+	}
 ]

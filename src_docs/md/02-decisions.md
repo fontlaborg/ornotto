@@ -10,11 +10,11 @@ A decision request carries a state and a set of named questions. Both engines in
 
 The three question kinds map onto code a programmer already writes. Diogo Almeida, who designed jev's API, put it this way in the Hacker News thread on the launch: "choice maps to "match" statement, "score" maps to sorting, "noul" short for bernoulli maps to if-statements".[^hn-launch]
 
-| Kind | In code | What the software does with the answer |
-|---|---|---|
-| choice | `match` / `switch` | takes one branch out of several |
-| score | sorting, ranking | orders items, or compares a level with a threshold |
-| yes/no (`noul`) | `if` | takes a branch or not |
+| Kind            | In code            | What the software does with the answer             |
+| --------------- | ------------------ | -------------------------------------------------- |
+| choice          | `match` / `switch` | takes one branch out of several                    |
+| score           | sorting, ranking   | orders items, or compares a level with a threshold |
+| yes/no (`noul`) | `if`               | takes a branch or not                              |
 
 The analogy explains the design. A branch in a program needs a value from a known set, and so does a decision. A branch never needs prose, so neither does the answer. The same thread has Almeida on the rule that follows: "strings (and all sequential data structures) are not allowed at all". That is also why the reply can be computed in one pass, and why TypeSafe does not charge for output ([chapter 1](01-deciding.md#how-jev-arrived)).
 
@@ -114,11 +114,11 @@ The order of `criteria` is the order of the levels. TypeSafe's Python SDK made t
 
 Each answer carries a `type` matching its question. Beyond that, the fields depend on the kind and the engine.
 
-| Kind | System One fields | What the value means |
-|---|---|---|
-| choice | `choice`, `probabilities`, `confidence` | the option with the highest probability |
-| yes/no | `noul` | the probability of yes, from 0 to 1 |
-| score | `score`, `probabilities`, `confidence`, `legend` | the expected level; `legend` maps each level to its text |
+| Kind   | System One fields                                | What the value means                                     |
+| ------ | ------------------------------------------------ | -------------------------------------------------------- |
+| choice | `choice`, `probabilities`, `confidence`          | the option with the highest probability                  |
+| yes/no | `noul`                                           | the probability of yes, from 0 to 1                      |
+| score  | `score`, `probabilities`, `confidence`, `legend` | the expected level; `legend` maps each level to its text |
 
 `probabilities` covers every option or level and sums to 1. dohnuts adds a `native` block with profile-specific statistics, and `usage.input_tokens`, the tokens it read across every row of the request. pcdServer returns its own shape: `values` with the assembled object, one entry per field in `fields` with `value`, `probability`, `probabilities` and `levels`, and a `metrics` block with timings and cache status.
 
@@ -126,10 +126,10 @@ Each answer carries a `type` matching its question. Beyond that, the fields depe
 
 dohnuts reports two numbers with confusing names:
 
-| JSON path | What it is |
-|---|---|
-| `answers.<name>.confidence` | 1 − H/ln K: one minus the entropy of the distribution over its maximum. 0 means uniform, 1 means certain. `native.certainty` repeats it. |
-| `answers.<name>.native.confidence` | the top probability, after temperature scaling |
+| JSON path                          | What it is                                                                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `answers.<name>.confidence`        | 1 − H/ln K: one minus the entropy of the distribution over its maximum. 0 means uniform, 1 means certain. `native.certainty` repeats it. |
+| `answers.<name>.native.confidence` | the top probability, after temperature scaling                                                                                           |
 
 The two disagree most on yes/no questions. A yes probability of 0.72 has a top probability of 0.72 but an entropy-based `confidence` of 0.14, because 0.72 is not far from the uniform 0.5. If you want to know how likely the answer is to be right, read the top probability. On our router set it also separated right from wrong answers slightly better at low fallback rates ([chapter 9](09-confidence.md)).
 
@@ -164,27 +164,27 @@ A probability is *calibrated* when answers given with probability 0.8 are right 
 pcdServer's probabilities are not calibrated. It computes a softmax over the first tokens of the allowed values only, with no temperature, and reports the model's raw preference among them. A chat model can put 0.998 on an answer that a calibrated model would give 0.9, which is exactly what happened on the router's kern example: decider on dohnuts said `fea` with 0.90, a 4B model on pcdServer said `fea` with 0.998.
 
 !!! warning "Compare confidences only within one kind"
-    A 0.9 from dohnuts and a 0.9 from pcdServer are different measurements. Thresholds tuned on one engine do not transfer to the other. Accuracy comparisons are safe, because they use only the winning option. `ornotto` marks every answer with `calibrated`: true for dohnuts, false for pcdServer.
+A 0.9 from dohnuts and a 0.9 from pcdServer are different measurements. Thresholds tuned on one engine do not transfer to the other. Accuracy comparisons are safe, because they use only the winning option. `ornotto` marks every answer with `calibrated`: true for dohnuts, false for pcdServer.
 
 !!! quote "How it looked from the outside"
-    Asked on Hacker News whether a model that cannot write text can still hallucinate, Almeida answered with a question: "Would you say a linear classifier hallucinates?"[^hn-launch] The typed answer rules out invented options. It does not rule out a confident wrong one. The papers above, and the calibration numbers in [chapter 9](09-confidence.md), are about that second kind of error.
+Asked on Hacker News whether a model that cannot write text can still hallucinate, Almeida answered with a question: "Would you say a linear classifier hallucinates?"[^hn-launch] The typed answer rules out invented options. It does not rule out a confident wrong one. The papers above, and the calibration numbers in [chapter 9](09-confidence.md), are about that second kind of error.
 
 Calibration is a property of the recipe, not a guarantee. On the 67 router queries, translated and direct runs pooled, decider-0.8b's top probabilities between 0.6 and 0.8 were right 19 times out of 20, while those of 0.95 and above were right 61 times out of 63 ([chapter 9](09-confidence.md)).
 
 ## Limits
 
-| | dohnuts (decider profile) | pcdServer |
-|---|---|---|
-| Endpoint | `POST /v1/systemone` (one request), `POST /predict` (one or an array) | `POST /v1/pcd/decode` |
-| State | a string or any JSON value | `context`: a string, up to 64 KiB |
-| Questions per request | up to `--max-questions`, 8 by default (`ornotto` starts it with 64) | 1 to 63 fields |
-| Options per question | 2 to 255 | 2 to 256 strings, each up to 256 bytes, or exactly `[false, true]` |
-| Option descriptions | yes, in `criteria` | no; one field description of up to 1,024 bytes |
-| Field names | any question key | up to 128 bytes, unique |
-| Graded answers | `score`, with `level_fit` and `fit_mass` | none; use an ordered enum |
-| Token budget | 4,096 tokens per question row | the whole rendered request must fit the model context (8,192 for pcdServer's default model); at most 4,096 candidate tokens in all |
-| Request body | | 1 MiB |
-| Images | no (only the Dohnuts profile reads `state.image`) | no |
+|                       | dohnuts (decider profile)                                             | pcdServer                                                                                                                          |
+| --------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoint              | `POST /v1/systemone` (one request), `POST /predict` (one or an array) | `POST /v1/pcd/decode`                                                                                                              |
+| State                 | a string or any JSON value                                            | `context`: a string, up to 64 KiB                                                                                                  |
+| Questions per request | up to `--max-questions`, 8 by default (`ornotto` starts it with 64)   | 1 to 63 fields                                                                                                                     |
+| Options per question  | 2 to 255                                                              | 2 to 256 strings, each up to 256 bytes, or exactly `[false, true]`                                                                 |
+| Option descriptions   | yes, in `criteria`                                                    | no; one field description of up to 1,024 bytes                                                                                     |
+| Field names           | any question key                                                      | up to 128 bytes, unique                                                                                                            |
+| Graded answers        | `score`, with `level_fit` and `fit_mass`                              | none; use an ordered enum                                                                                                          |
+| Token budget          | 4,096 tokens per question row                                         | the whole rendered request must fit the model context (8,192 for pcdServer's default model); at most 4,096 candidate tokens in all |
+| Request body          |                                                                       | 1 MiB                                                                                                                              |
+| Images                | no (only the Dohnuts profile reads `state.image`)                     | no                                                                                                                                 |
 
 jev's documented limits are wider in one direction and narrower in another: a 64k-token context, of which 32k cover the state plus the longest question, text input only, and up to 255 options per choice ([chapter 1](01-deciding.md#how-jev-arrived)).
 
@@ -194,10 +194,10 @@ jev's documented limits are wider in one direction and narrower in another: a 64
 - **dohnuts aligned its answers with TypeSafe's.** On 23 September the upstream project committed "Align the systemone API with TypeSafe responses", which brings its `/v1/systemone` replies closer to the shape jev returns.
 - **The weak spots got numbers.** Option names, option order, appended opinions and unrelated context were each measured within two weeks of the launch. None of those papers changes the request format. Each changes how carefully you should write the questions.
 
-[^hn-launch]: Hacker News, discussion of the jev launch post, replies by Diogo Almeida, 2026-09-15. <https://news.ycombinator.com/item?id=49717558>
-[^jagged]: TypeSafe, "Jev 1.13 jaggedness", documentation, read 2026-09-30. <https://docs.typesafe.ai/model-jaggedness/jev-1.13>
-[^advbench]: arXiv 2609.31142, "JevAdvBench: A Benchmark and Black-Box Attacks for Reinforcement Learning for Calibrated Decisions Models", 2026-09-25. <https://arxiv.org/abs/2609.31142>
-[^jevout]: arXiv 2609.30243, "JevOut: Natural Context Can Flip Decision Models", 2026-09-24. <https://arxiv.org/abs/2609.30243>
-[^typesafe-not]: Yu Sun et al., arXiv 2609.26758, "Type-Safe Is Not Error-Free", 2026-09-22. <https://arxiv.org/abs/2609.26758>
-[^openjev]: openjev, "openjev" model card, read 2026-09-30. <https://huggingface.co/openjev/openjev>
-[^sdk]: TypeSafe, "Python SDK changelog", documentation, read 2026-09-30. <https://docs.typesafe.ai/sdk/python/changelog.md>
+\[^hn-launch\]: Hacker News, discussion of the jev launch post, replies by Diogo Almeida, 2026-09-15. <https://news.ycombinator.com/item?id=49717558>
+\[^jagged\]: TypeSafe, "Jev 1.13 jaggedness", documentation, read 2026-09-30. <https://docs.typesafe.ai/model-jaggedness/jev-1.13>
+\[^advbench\]: arXiv 2609.31142, "JevAdvBench: A Benchmark and Black-Box Attacks for Reinforcement Learning for Calibrated Decisions Models", 2026-09-25. <https://arxiv.org/abs/2609.31142>
+\[^jevout\]: arXiv 2609.30243, "JevOut: Natural Context Can Flip Decision Models", 2026-09-24. <https://arxiv.org/abs/2609.30243>
+\[^typesafe-not\]: Yu Sun et al., arXiv 2609.26758, "Type-Safe Is Not Error-Free", 2026-09-22. <https://arxiv.org/abs/2609.26758>
+\[^openjev\]: openjev, "openjev" model card, read 2026-09-30. <https://huggingface.co/openjev/openjev>
+\[^sdk\]: TypeSafe, "Python SDK changelog", documentation, read 2026-09-30. <https://docs.typesafe.ai/sdk/python/changelog.md>

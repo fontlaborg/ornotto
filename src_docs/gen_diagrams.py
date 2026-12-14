@@ -75,7 +75,9 @@ def widget(rows: list[dict]) -> str:
         '<label>Minimum correct / 67<input name="minScore" type="number" min="0" max="67" value="50"></label>'
     )
     controls += '<label>Maximum ms/query<input name="maxMs" type="number" min="0" step="any" placeholder="No limit"></label>'
-    controls += '<label>Search runs<input name="benchSearch" type="search" placeholder="e.g. rune q4"></label>'
+    controls += (
+        '<label>Search runs<input name="benchSearch" type="search" placeholder="e.g. rune q4"></label>'
+    )
     controls += select(
         "scale", "Horizontal scale", ["log", "linear"], {"log": "Logarithmic", "linear": "Linear"}
     )
@@ -127,8 +129,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=HERE / "data" / "classifiers.json")
     parser.add_argument("--out", type=Path, default=MD / "downloads" / "benchmark-explorer.html")
-    parser.add_argument("--snippet", type=Path, help="Optional book include; custom exports leave it untouched")
-    parser.add_argument("--version-assets", action="store_true", help="Version the book's CSS/JS URLs by content")
+    parser.add_argument(
+        "--snippet", type=Path, help="Optional book include; custom exports leave it untouched"
+    )
+    parser.add_argument(
+        "--version-assets", action="store_true", help="Version the book's CSS/JS URLs by content"
+    )
     args = parser.parse_args()
     if args.version_assets:
         version_assets(HERE / "properdocs.yml")

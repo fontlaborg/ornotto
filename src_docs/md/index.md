@@ -84,14 +84,14 @@ One router question, asked of every method: which of five tasks does a FontLab u
 
 For a fast first pass, laya on MLX scores **52/67 in 6.9 ms** on translated text. [Set your own accuracy floor and compare Pareto frontiers](results/explorer.md). Rune Q4 now measures **124.8 ms** on GPU, against **487.1 ms** with CPU weights. Rune Q5 full Metal adds **64/64 at 153.3 ms**, 6.3× faster with one fewer correct answer in each mode than its mixed run. Ornith Splash scores **62/63 at 322.4/328.5 ms**. **C** = CPU, **G** = GPU, **C+G** = mixed, **R** = remote; all other device codes are explained in the full report.
 
---8<-- "tables/landing-bars.html"
+--8\<-- "tables/landing-bars.html"
 
 <details class="ornotto-more" markdown="1">
 <summary><span class="ornotto-more__sign" aria-hidden="true">+</span>Show the full top 15</summary>
 
 Each row is one ranked method; the two TypeSafe Jev measurements share one model entry. Rows are ranked by translated score, then direct score, then speed. Click a column header to sort.
 
---8<-- "tables/top.html"
+--8\<-- "tables/top.html"
 
 </details>
 
@@ -169,36 +169,36 @@ A separate binary with its own model registry; ornotto drives it when it is inst
 <div markdown="1">
 
 Concepts
-{ .ornotto-chapters__group }
+{ .ornotto-chapters\_\_group }
 
 1. [Deciding, not generating](01-deciding.md) A model that points at one of the answers you gave it.
-2. [The shape of a decision](02-decisions.md) The request and the answer in System One terms, and what changes on pcdServer.
-3. [Ways to read an answer](03-engines.md) Each readout takes its answer from a different place in the model.
-4. [Dedicated, fine-tuned and vanilla models](04-models.md) Three families, sorted by where the answer is read.
+1. [The shape of a decision](02-decisions.md) The request and the answer in System One terms, and what changes on pcdServer.
+1. [Ways to read an answer](03-engines.md) Each readout takes its answer from a different place in the model.
+1. [Dedicated, fine-tuned and vanilla models](04-models.md) Three families, sorted by where the answer is read.
 
 </div>
 
 <div markdown="1">
 
 Benchmarks
-{ .ornotto-chapters__group }
+{ .ornotto-chapters\_\_group }
 
 5. [How we measured](05-method.md) One router question, 67 queries, labels fixed before the run.
-6. [Results](06-results.md) All 320 methods against jev, the hosted reference.
-7. [Quantization and size](07-quantization.md) What precision changes: file size, memory and the answers that survive.
-8. [Speed, memory and caching](08-speed.md) One forward pass per decision, and what an engine avoids prefilling twice.
-9. [Confidence and fallback](09-confidence.md) Whether the probabilities mean what they say, and what a fallback buys.
+1. [Results](06-results.md) All 320 methods against jev, the hosted reference.
+1. [Quantization and size](07-quantization.md) What precision changes: file size, memory and the answers that survive.
+1. [Speed, memory and caching](08-speed.md) One forward pass per decision, and what an engine avoids prefilling twice.
+1. [Confidence and fallback](09-confidence.md) Whether the probabilities mean what they say, and what a fallback buys.
 
 </div>
 
 <div markdown="1">
 
 The package
-{ .ornotto-chapters__group }
+{ .ornotto-chapters\_\_group }
 
 10. [The ornotto package](10-package.md) What each object takes, and how the engines start and stop.
-11. [Typed decisions and pydantic-ai](11-typed.md) A `Literal`, a `bool` or a pydantic model as the question.
-12. [Choosing, building and contributing](12-choosing.md) Which engine and model for which job, and how to send a change upstream.
+01. [Typed decisions and pydantic-ai](11-typed.md) A `Literal`, a `bool` or a pydantic model as the question.
+01. [Choosing, building and contributing](12-choosing.md) Which engine and model for which job, and how to send a change upstream.
 
 </div>
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # this_file: runtimes/coreai/build.py
 """Fetch pinned native libraries and build the optional macOS 27 bridge."""
+
 import subprocess
 from pathlib import Path
 from urllib.request import urlopen
@@ -8,6 +9,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parent
 ZOO = "2d214b3d20cdd66c9a45b57e591df407b8a0147d"
 KIT = "7bdcc466204bf45fc4e994994215b2c317fb5672"
+
 
 def fetch(repo, revision, prefix, destination):
     import io
@@ -25,6 +27,7 @@ def fetch(repo, revision, prefix, destination):
                 raise ValueError("unsafe upstream archive path")
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(bundle.extractfile(entry).read())
+
 
 if __name__ == "__main__":
     fetch("john-rocky/coreai-model-zoo", ZOO, "apps/ClefFlash/", ROOT / ".upstream/ClefFlash")
@@ -44,4 +47,7 @@ if __name__ == "__main__":
         assert source.count(before) == 1, f"Pinned source mismatch: {before}"
         source = source.replace(before, after)
     target.write_text(source)
-    subprocess.run(["swift", "build", "-c", "release", "--package-path", str(ROOT), "--product", "ornotto-coreai"], check=True)
+    subprocess.run(
+        ["swift", "build", "-c", "release", "--package-path", str(ROOT), "--product", "ornotto-coreai"],
+        check=True,
+    )

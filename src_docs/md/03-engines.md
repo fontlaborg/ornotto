@@ -59,7 +59,7 @@ TypeSafe has said a little about the design, in the launch post and in replies o
 That is still less than the book needs to call jev a readout in the sense of this chapter. The benchmark therefore treats it as a black box with a known interface. Every row of jev in this book measured `jev-latest`, which pointed to version 1.13.0 whenever it was checked during September 2026 ([chapter 1](01-deciding.md)).
 
 !!! quote "How it looked from the outside"
-    When the launch thread turned to whether a model that generates no text can hallucinate, Almeida answered with a question: "Would you say a linear classifier hallucinates?"[^hn-launch] The point applies to every readout in this chapter. None of them can produce an answer outside the list you gave, and every one of them can put a high probability on the wrong item in that list. [Chapter 9](09-confidence.md) is about the second problem.
+When the launch thread turned to whether a model that generates no text can hallucinate, Almeida answered with a question: "Would you say a linear classifier hallucinates?"[^hn-launch] The point applies to every readout in this chapter. None of them can produce an answer outside the list you gave, and every one of them can put a high probability on the wrong item in that list. [Chapter 9](09-confidence.md) is about the second problem.
 
 ## dohnuts
 
@@ -135,10 +135,10 @@ The user turn is the context. The assistant turn opens the JSON object, after Qw
 A decode then runs in phases:
 
 1. **Schema prefix.** The system prompt depends only on the fields, so pcdServer decodes it once and saves a full checkpoint of the model's state. A later request with the same fields restores the checkpoint instead of decoding again.
-2. **Dynamic context.** The context, the end of the user turn and the start of the assistant turn are decoded after the prefix.
-3. **Broadcast.** The finished sequence is copied into one sequence per field.
-4. **Field suffixes.** Each field's sequence gets its own member prefix, `  "task": "`, and all of them are decoded in one batch, with logits only on the last token of each.
-5. **Scoring.** pcdServer applies a softmax over the first tokens of the allowed values only. A boolean field ends at the colon, so the scored tokens are ` true` and ` false`.
+1. **Dynamic context.** The context, the end of the user turn and the start of the assistant turn are decoded after the prefix.
+1. **Broadcast.** The finished sequence is copied into one sequence per field.
+1. **Field suffixes.** Each field's sequence gets its own member prefix, `  "task": "`, and all of them are decoded in one batch, with logits only on the last token of each.
+1. **Scoring.** pcdServer applies a softmax over the first tokens of the allowed values only. A boolean field ends at the colon, so the scored tokens are ` true` and ` false`.
 
 The expensive part, the context, is decoded once however many fields a request has. Each extra field adds only a short suffix to one batch.
 
@@ -184,6 +184,7 @@ slot is how our benchmark harness reads a decision model through a stock `llama-
 and then does the readout on the client, in one of two ways:
 
 - **decider readout.** The prompt is the tokens of `Context:\n<state>` followed by the tokens of the question and options, tokenized separately as the decider package does. The harness looks up the log-probabilities of the option-letter token ids, divides them by the model's temperature and applies a softmax.
+
 - **Hmm readout.** For [n4ze3m/hmm](https://github.com/n4ze3m/hmm) models, the prompt is a Qwen chat turn with thinking turned off: the state, the question, one `A: name — description` line per option, and `Return only the option letter.` The harness sums the probabilities of every top token whose trimmed text is a single option letter, then renormalises over the options.
 
 - **Letter readouts of other decision models.** Three later models are read the same way, each with the prompt and temperature its authors publish. Rune ([surogate/rune-26b-a4b-GGUF](https://huggingface.co/surogate/rune-26b-a4b-GGUF), version 1) is a Gemma 4 26B-A4B mixture-of-experts fine-tune; its option-letter logits are divided by a temperature of 2. JevK5 ([alibiserikbay/JevK5-GGUF](https://huggingface.co/alibiserikbay/JevK5-GGUF)) is a Qwen3.5-4B fine-tune read at the next-token log-probabilities of the option letters, with a temperature of 1.22; a letter missing from the list gets the lowest listed log-probability minus 2. APUS-OpenJev ([apus-ailab/APUS-OpenJev-v1-35B-A3B-GGUF](https://huggingface.co/apus-ailab/APUS-OpenJev-v1-35B-A3B-GGUF)) is a Qwen3.5-35B-A3B fine-tune read the same way from the top 1,024 candidates, without calibration.
@@ -366,45 +367,45 @@ Names matter as much as order. A paper posted on 2026-09-22 changed only how opt
 The benchmark in this book compares readouts on one question. Others have compared them on many, and their findings point the same way: the readout matters less than the model behind it.
 
 !!! quote "How it looked from the outside"
-    Eleven days after jev's launch, Lijuan Tang and Yuemeng Zheng reviewed 28 papers posted between 19 and 24 September. Their conclusion: "the typed readout itself has not shown an independent accuracy advantage over comparable label-probability readouts. Jev's clearest gains are in latency and cost".[^evidence-audit]
+Eleven days after jev's launch, Lijuan Tang and Yuemeng Zheng reviewed 28 papers posted between 19 and 24 September. Their conclusion: "the typed readout itself has not shown an independent accuracy advantage over comparable label-probability readouts. Jev's clearest gains are in latency and cost".[^evidence-audit]
 
 The Decision 1.0 model card from the vLLM Semantic Router project offers a comparison of readouts on its own benchmark of 54 tasks and 3,766 questions. It includes a stock Qwen3.5-2B read through a letter readout, next to trained heads. These are the card's figures, measured by its authors, and they are not comparable with the router set:[^decision-card]
 
-| Model, readout | Overall, Decision 1.0 benchmark (card, read 2026-09-30) |
-|---|---:|
-| Decision 1.0 Eos-0.8B, trained endpoint head | 61.89 |
-| Kev 0.8B, pointer head | 58.28 |
-| Qwen3.5-2B, letter readout, no decision training | 57.24 |
-| Laya English, encoder marker head | 51.03 |
+| Model, readout                                   | Overall, Decision 1.0 benchmark (card, read 2026-09-30) |
+| ------------------------------------------------ | ------------------------------------------------------: |
+| Decision 1.0 Eos-0.8B, trained endpoint head     |                                                   61.89 |
+| Kev 0.8B, pointer head                           |                                                   58.28 |
+| Qwen3.5-2B, letter readout, no decision training |                                                   57.24 |
+| Laya English, encoder marker head                |                                                   51.03 |
 
 On the router set the same three dedicated models came in a different order (kev 0.8B in ollaya ahead of Decision Eos, laya English well behind), which is a reminder that a ranking belongs to its benchmark. What carries over is the place of the untrained letter readout, close to the trained heads: that is the vanilla-model result of [chapter 4](04-models.md#vanilla-models) seen from outside.
 
 ## Side by side
 
-| | jev | dohnuts | pcdServer | slot | laya |
-|---|---|---|---|---|---|
-| Runtime | hosted | llama.cpp, Metal or CPU | llama.cpp, Metal or CPU | llama.cpp, in a stock llama-server | MLX, Core ML, Core AI, ONNX Runtime, llama.cpp |
-| Models | jev | decider, kev, Dohnuts, Jet, JPT, Tev1, ThisThat | any chat GGUF | decider, Hmm, rune, JevK5, APUS-OpenJev | laya checkpoints |
-| Prompt | not public | the model's trained layout | chat template and JSON schema | the model's trained layout | encoder sequence with `[MASK]` markers |
-| Scored | not public | option letters at `Answer: (` | first tokens of allowed values | option letters in the top 100 | hidden state at each `[MASK]` |
-| Calibrated | yes | native temperature from metadata; validate on your task | no | decider readout: yes, temperature applied by the client; Hmm readout: no | yes, by bucket |
-| Extra questions cost | not public | a full row each | a short suffix each | a full request each | a full pass each |
-| Reuse across requests | not public | the state prefix of multi-row requests (our fork) | schema prefix checkpoints (LRU) | none (`cache_prompt: false`) | none |
-| Router accuracy, best row | 65/67 | 64/67 (decider-35b-a3b) | 64/67 (Qwen3.5-4B-Hmm) | 65/67 (rune-26b-a4b) | 54/67 (laya-neutron) |
-| ms per query, decider-0.8b (DreamBlooms Q8_0) | | 52 (Metal), 275 (CPU) | 28 | 65 | |
+|                                               | jev        | dohnuts                                                 | pcdServer                       | slot                                                                     | laya                                           |
+| --------------------------------------------- | ---------- | ------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------- |
+| Runtime                                       | hosted     | llama.cpp, Metal or CPU                                 | llama.cpp, Metal or CPU         | llama.cpp, in a stock llama-server                                       | MLX, Core ML, Core AI, ONNX Runtime, llama.cpp |
+| Models                                        | jev        | decider, kev, Dohnuts, Jet, JPT, Tev1, ThisThat         | any chat GGUF                   | decider, Hmm, rune, JevK5, APUS-OpenJev                                  | laya checkpoints                               |
+| Prompt                                        | not public | the model's trained layout                              | chat template and JSON schema   | the model's trained layout                                               | encoder sequence with `[MASK]` markers         |
+| Scored                                        | not public | option letters at `Answer: (`                           | first tokens of allowed values  | option letters in the top 100                                            | hidden state at each `[MASK]`                  |
+| Calibrated                                    | yes        | native temperature from metadata; validate on your task | no                              | decider readout: yes, temperature applied by the client; Hmm readout: no | yes, by bucket                                 |
+| Extra questions cost                          | not public | a full row each                                         | a short suffix each             | a full request each                                                      | a full pass each                               |
+| Reuse across requests                         | not public | the state prefix of multi-row requests (our fork)       | schema prefix checkpoints (LRU) | none (`cache_prompt: false`)                                             | none                                           |
+| Router accuracy, best row                     | 65/67      | 64/67 (decider-35b-a3b)                                 | 64/67 (Qwen3.5-4B-Hmm)          | 65/67 (rune-26b-a4b)                                                     | 54/67 (laya-neutron)                           |
+| ms per query, decider-0.8b (DreamBlooms Q8_0) |            | 52 (Metal), 275 (CPU)                                   | 28                              | 65                                                                       |                                                |
 
 laya does not run decider; its own encoder answers in 6.9 ms on MLX. The best dohnuts method, decider-35b-a3b at Q4, answers in 266 ms; pcdServer's best, Qwen3.5-4B-Hmm at Q8_0, in 88 ms; slot's best, rune at Q3_K_M, in 367 ms.
 
 The later readouts, by their best row:
 
-| Readout | Engine or runtime | Best row | Translated / direct | ms/query |
-|---|---|---|---|---:|
-| Linear head on the last hidden state | llama.cpp embeddings + head | Jev-Omni Q3_K_M | 64 / 64 | 1,222 |
-| Authors' servers | System One server | NeoHorse-Jev-4B Q8_0 | 64 / 64 | 273 |
-| Authors' readouts in a registry | ollaya | winnow:12b | 64 / 65 | 891 |
-| Marker head on an encoder | Core AI | GLiNER2.5-Decide | 61 / not applicable | 27 |
-| Entailment per option | MLX | semif-4b-nli | 51 / 49 | 121 |
-| Contrastive similarity | System One server | CLM-v0.1-8B Q8_0 | 39 / 28 | 108 |
+| Readout                              | Engine or runtime           | Best row             | Translated / direct | ms/query |
+| ------------------------------------ | --------------------------- | -------------------- | ------------------- | -------: |
+| Linear head on the last hidden state | llama.cpp embeddings + head | Jev-Omni Q3_K_M      | 64 / 64             |    1,222 |
+| Authors' servers                     | System One server           | NeoHorse-Jev-4B Q8_0 | 64 / 64             |      273 |
+| Authors' readouts in a registry      | ollaya                      | winnow:12b           | 64 / 65             |      891 |
+| Marker head on an encoder            | Core AI                     | GLiNER2.5-Decide     | 61 / not applicable |       27 |
+| Entailment per option                | MLX                         | semif-4b-nli         | 51 / 49             |      121 |
+| Contrastive similarity               | System One server           | CLM-v0.1-8B Q8_0     | 39 / 28             |      108 |
 
 ## What changed in September 2026
 
@@ -417,18 +418,18 @@ Both engines that `ornotto` bundles were written in September 2026, and both sti
 - **pcdServer has been quiet.** Its only release, v0.1.0, came out on 2026-09-18, and the repository has had no commit, issue or pull request since that day.[^pcdserver-repo] The October ornotto build carries a [fork](https://github.com/fontlaborg/pcdServer/tree/issue102-jinja-fallback) with a Jinja chat-template fallback, automatic-BOS deduplication and a CPU-weight option; the new Rune runs verify that path. The upstream activity statement describes the September snapshot.
 - **dohnuts kept moving.** Upstream aligned its System One replies with TypeSafe's on 2026-09-23, merged our prefix-reuse change on 2026-09-24, added its own cache of decoded prefixes across calls eight minutes after the merge, and added a new Dohnuts-family model and a flash-attention switch on 2026-09-29.[^dohnuts-repo] [Chapter 8](08-speed.md#prefix-caching-in-dohnuts) covers the caches, [chapter 4](04-models.md) the models, and [chapter 12](12-choosing.md#contributing-upstream) the state of our fork.
 
-[^jev-launch]: Diogo Almeida, TypeSafe, "Introducing System One Models & Jev", 2026-09-15. <https://typesafe.ai/blog/introducing-system-one-models-and-jev>
-[^hn-launch]: Hacker News, launch thread for jev, replies by Diogo Almeida, 2026-09-15. <https://news.ycombinator.com/item?id=49717558>
-[^dohnuts-align]: DreamBlooms, dohnuts.cpp commit 9a894b0e, "Align the systemone API with TypeSafe responses", 2026-09-23. <https://github.com/DreamBlooms/dohnuts.cpp/commit/9a894b0e>
-[^llamacpp-releases]: ggml-org, llama.cpp releases b10873 to b11268, 2026-09-09 to 2026-09-30. <https://github.com/ggml-org/llama.cpp/releases>
-[^laya-readme]: NandhaKishorM, laya README, read 2026-09-30. <https://github.com/NandhaKishorM/laya>
-[^openjev-card]: openjev, "openjev" model card, 2026-09-20, read 2026-09-30. <https://huggingface.co/openjev/openjev>
-[^option-names]: Yu Sun, Junhao Xu, Jiajia Shi and Zijin Yang, "Type-Safe Is Not Error-Free: A Constrained Decision Head Follows the Option Name, Not the Rubric Bound to It", arXiv 2609.26758, 2026-09-22. <https://arxiv.org/abs/2609.26758>
-[^evidence-audit]: Lijuan Tang and Yuemeng Zheng, "Typed Decision Models: An Early Evidence Audit and Evaluation Checklist", arXiv 2609.32160, 2026-09-26. <https://arxiv.org/abs/2609.32160>
-[^decision-card]: vLLM Semantic Router, "Decision-1.0-Eos-0.8B" model card, 2026-09-21, read 2026-09-30. <https://huggingface.co/llm-semantic-router/Decision-1.0-Eos-0.8B>
-[^dohnuts-repo]: DreamBlooms, dohnuts.cpp repository and commit history, read 2026-09-30. <https://github.com/DreamBlooms/dohnuts.cpp>
-[^pcdserver-repo]: stephanj, pcdServer repository, v0.1.0, 2026-09-18, read 2026-09-30. <https://github.com/stephanj/pcdServer>
-[^llamacpp-batch]: ggml-org, llama.cpp pull request 29385, "batch: migrate speculative, mtmd and server to batch_ext", merged 2026-09-28. <https://github.com/ggml-org/llama.cpp/pull/29385>
+\[^jev-launch\]: Diogo Almeida, TypeSafe, "Introducing System One Models & Jev", 2026-09-15. <https://typesafe.ai/blog/introducing-system-one-models-and-jev>
+\[^hn-launch\]: Hacker News, launch thread for jev, replies by Diogo Almeida, 2026-09-15. <https://news.ycombinator.com/item?id=49717558>
+\[^dohnuts-align\]: DreamBlooms, dohnuts.cpp commit 9a894b0e, "Align the systemone API with TypeSafe responses", 2026-09-23. <https://github.com/DreamBlooms/dohnuts.cpp/commit/9a894b0e>
+\[^llamacpp-releases\]: ggml-org, llama.cpp releases b10873 to b11268, 2026-09-09 to 2026-09-30. <https://github.com/ggml-org/llama.cpp/releases>
+\[^laya-readme\]: NandhaKishorM, laya README, read 2026-09-30. <https://github.com/NandhaKishorM/laya>
+\[^openjev-card\]: openjev, "openjev" model card, 2026-09-20, read 2026-09-30. <https://huggingface.co/openjev/openjev>
+\[^option-names\]: Yu Sun, Junhao Xu, Jiajia Shi and Zijin Yang, "Type-Safe Is Not Error-Free: A Constrained Decision Head Follows the Option Name, Not the Rubric Bound to It", arXiv 2609.26758, 2026-09-22. <https://arxiv.org/abs/2609.26758>
+\[^evidence-audit\]: Lijuan Tang and Yuemeng Zheng, "Typed Decision Models: An Early Evidence Audit and Evaluation Checklist", arXiv 2609.32160, 2026-09-26. <https://arxiv.org/abs/2609.32160>
+\[^decision-card\]: vLLM Semantic Router, "Decision-1.0-Eos-0.8B" model card, 2026-09-21, read 2026-09-30. <https://huggingface.co/llm-semantic-router/Decision-1.0-Eos-0.8B>
+\[^dohnuts-repo\]: DreamBlooms, dohnuts.cpp repository and commit history, read 2026-09-30. <https://github.com/DreamBlooms/dohnuts.cpp>
+\[^pcdserver-repo\]: stephanj, pcdServer repository, v0.1.0, 2026-09-18, read 2026-09-30. <https://github.com/stephanj/pcdServer>
+\[^llamacpp-batch\]: ggml-org, llama.cpp pull request 29385, "batch: migrate speculative, mtmd and server to batch_ext", merged 2026-09-28. <https://github.com/ggml-org/llama.cpp/pull/29385>
 
 ## Splash native choice readout
 

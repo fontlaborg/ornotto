@@ -10,13 +10,13 @@ The benchmark asks one question 67 times: which of five things does this FontLab
 
 The assistant can do five kinds of work, and each query belongs to exactly one:
 
-| task | what the user wants |
-|---|---|
-| `docs` | an explanation of how a FontLab feature, tool, panel or setting works, from the documentation, not code |
-| `python` | a Python script that automates FontLab: batch operations, renaming glyphs, generating files |
-| `fea` | OpenType feature code in FEA syntax: `liga`, `kern`, `calt`, `ss01`, lookups, classes |
-| `vfj` | a glyph definition in VFJ, FontLab's JSON glyph format: contours, nodes, components, anchors |
-| `sample` | a sample text to type in the Glyph window: a pangram, test strings, glyph sequences |
+| task     | what the user wants                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------- |
+| `docs`   | an explanation of how a FontLab feature, tool, panel or setting works, from the documentation, not code |
+| `python` | a Python script that automates FontLab: batch operations, renaming glyphs, generating files             |
+| `fea`    | OpenType feature code in FEA syntax: `liga`, `kern`, `calt`, `ss01`, lookups, classes                   |
+| `vfj`    | a glyph definition in VFJ, FontLab's JSON glyph format: contours, nodes, components, anchors            |
+| `sample` | a sample text to type in the Glyph window: a pangram, test strings, glyph sequences                     |
 
 The labels split 17 `docs`, 14 `fea`, 14 `sample`, 13 `python` and 9 `vfj`.
 
@@ -49,7 +49,7 @@ The translated mode models a pipeline in which a small translator runs before th
 
 The pipeline has to know whether a query is English before it can decide to translate it. Two detectors were measured over 100 passes of the 67 queries, single-threaded, after a warm-up:
 
---8<-- "tables/detectors.html"
+--8\<-- "tables/detectors.html"
 
 [lingua](https://github.com/pemistahl/lingua-rs) was right on 63 of 67 queries and handles about 1,940 calls per second. papagan is about 40 times faster and was right on 43. The majority vote, which breaks ties in lingua's favour, adds nothing to lingua alone. Its four misses: a Spanish and an English query read as Latin, a Bulgarian one as Russian, and a Hindi query full of English terms as Sotho.
 
@@ -59,7 +59,7 @@ The translator is Hy-MT2-1.8B at Q4_K_M on llama-server, at temperature 0, with 
 
 The 39 translations, with the time each took:
 
---8<-- "tables/translator.html"
+--8\<-- "tables/translator.html"
 
 Each query was translated once and the English text was cached, so every classifier in translated mode saw the same English.
 
@@ -101,17 +101,17 @@ flowchart TD
 
 Engines and runtimes take different request shapes, so the same decision was phrased in the shape each readout was built for:
 
-| engine or readout | prompt |
-|---|---|
-| jev, dohnuts, laya.cpp (kev), PyTorch, ExecuTorch | a System One request: the query as `state`, one `choice` question with the long instruction and the five long task descriptions as `criteria` |
-| slot, decider readout | decider's trained layout, tokenized as upstream does it: `Context:` and the query, then the question, the options lettered `(A)` to `(E)` with their long descriptions, then `Answer: (` |
-| slot, Hmm readout | the Qwen chat template with thinking off, options as `A: name — description` lines, and "Return only the option letter." |
-| pcdServer | one enum field `task` with the choices `docs`, `python`, `fea`, `vfj`, `sample`, and a field description made of a short instruction and one short description per task |
-| laya runtimes | a System One request with the short instruction and short descriptions, because the encoder shares a 1,024-token budget; the Neural Engine exports hold 96 tokens and got a compact prompt |
-| ollaya, the authors' System One servers | a System One request, as for jev; ollaya's encoder tags (laya, nli, gliclass, von) got the short instruction and descriptions |
-| slot, rune, JevK5 and APUS-OpenJev readouts | each model's published prompt, with the options lettered and their long descriptions |
-| the later encoders (GLiNER2.5-Decide, Julia-1, von, decima-small, Pulse Decide, the new laya builds) | the short instruction and descriptions, laid out as each model's own code lays them out |
-| Jev-Omni, semif, Lumma | the prompt that each model's published code builds from the question, the options and the query |
+| engine or readout                                                                                    | prompt                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| jev, dohnuts, laya.cpp (kev), PyTorch, ExecuTorch                                                    | a System One request: the query as `state`, one `choice` question with the long instruction and the five long task descriptions as `criteria`                                              |
+| slot, decider readout                                                                                | decider's trained layout, tokenized as upstream does it: `Context:` and the query, then the question, the options lettered `(A)` to `(E)` with their long descriptions, then `Answer: (`   |
+| slot, Hmm readout                                                                                    | the Qwen chat template with thinking off, options as `A: name — description` lines, and "Return only the option letter."                                                                   |
+| pcdServer                                                                                            | one enum field `task` with the choices `docs`, `python`, `fea`, `vfj`, `sample`, and a field description made of a short instruction and one short description per task                    |
+| laya runtimes                                                                                        | a System One request with the short instruction and short descriptions, because the encoder shares a 1,024-token budget; the Neural Engine exports hold 96 tokens and got a compact prompt |
+| ollaya, the authors' System One servers                                                              | a System One request, as for jev; ollaya's encoder tags (laya, nli, gliclass, von) got the short instruction and descriptions                                                              |
+| slot, rune, JevK5 and APUS-OpenJev readouts                                                          | each model's published prompt, with the options lettered and their long descriptions                                                                                                       |
+| the later encoders (GLiNER2.5-Decide, Julia-1, von, decima-small, Pulse Decide, the new laya builds) | the short instruction and descriptions, laid out as each model's own code lays them out                                                                                                    |
+| Jev-Omni, semif, Lumma                                                                               | the prompt that each model's published code builds from the question, the options and the query                                                                                            |
 
 pcdServer cannot attach a description to each allowed value, which is why its task descriptions live in the field description. [Chapter 3](03-engines.md) explains what each readout does with its prompt.
 
@@ -157,13 +157,13 @@ In-process runtimes (MLX, Core ML, ONNX Runtime) have no HTTP in their times, so
 
 Our set answers one question: which of five handlers should get a FontLab message. It says little about yes/no questions, rubrics or long option lists. In the second half of September 2026, other people published boards that cover more ground. They are worth reading, and they are easy to misread. This section describes what each one measures, so that a number quoted from it can be put in context. None of them is comparable with our 67-query scores, and most are not comparable with each other.
 
-| board | publisher | first published | what it holds | headline metric |
-|---|---|---|---|---|
-| typed-decisions | `LocalLLaMA` on Hugging Face | 2026-09-16 | 400 cases, 2,000 decisions, four business workflows | accuracy, with KL from gold, Brier, ECE, p50 latency and price |
-| JevBench | Benchmark Heaven | v1.2 frozen 2026-09-19 | a public set plus sealed items; the count changed between versions | the JevBench Score, a mean of four axes |
-| jev-bench | `Praveenrajus` on Hugging Face | 2026-09-20 | several configurations, including MASSIVE with 60 intents and soft-label sets | accuracy and ECE |
-| Decision Index | multimodalart | v0.2.1 on 2026-09-28 | 70 entries across 43 benchmarks | a chance-corrected score, where 0 is random |
-| Decision 1.0 benchmark | vLLM Semantic Router | 2026-09-21 | 54 tasks, 3,766 questions | overall score |
+| board                  | publisher                      | first published        | what it holds                                                                 | headline metric                                                |
+| ---------------------- | ------------------------------ | ---------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| typed-decisions        | `LocalLLaMA` on Hugging Face   | 2026-09-16             | 400 cases, 2,000 decisions, four business workflows                           | accuracy, with KL from gold, Brier, ECE, p50 latency and price |
+| JevBench               | Benchmark Heaven               | v1.2 frozen 2026-09-19 | a public set plus sealed items; the count changed between versions            | the JevBench Score, a mean of four axes                        |
+| jev-bench              | `Praveenrajus` on Hugging Face | 2026-09-20             | several configurations, including MASSIVE with 60 intents and soft-label sets | accuracy and ECE                                               |
+| Decision Index         | multimodalart                  | v0.2.1 on 2026-09-28   | 70 entries across 43 benchmarks                                               | a chance-corrected score, where 0 is random                    |
+| Decision 1.0 benchmark | vLLM Semantic Router           | 2026-09-21             | 54 tasks, 3,766 questions                                                     | overall score                                                  |
 
 ### typed-decisions
 
@@ -182,15 +182,17 @@ Because speed and cost are part of the score, a JevBench number describes a mode
 The board changed more often than any model it ranked. Within two weeks it went through v1.2, v1.2.1 to v1.2.3, v1.3.0, v1.4, v1.4.1, v1.4.2.1, v1.4.2.2 and, on the site only, v1.5.2. The GitHub releases of the harness stop at v1.4.2 on 2026-09-24, so the v1.5.2 numbers cannot be reproduced from the published code today.[^jevbench][^decider]
 
 !!! quote "How it looked from the outside"
-    jev 1.13.0 was one fixed model all month. Its JevBench score was not:
+jev 1.13.0 was one fixed model all month. Its JevBench score was not:
 
-    | JevBench version | date | jev 1.13.0 | its place |
-    |---|---|---|---|
-    | v1.2 | frozen 2026-09-19 | 74.4 | #1 |
-    | v1.4.2.2 | not dated in our sources | 63.29 | #4 |
-    | v1.5.2 | read 2026-09-29 | 72.1 | #3 |
+```
+| JevBench version | date | jev 1.13.0 | its place |
+|---|---|---|---|
+| v1.2 | frozen 2026-09-19 | 74.4 | #1 |
+| v1.4.2.2 | not dated in our sources | 63.29 | #4 |
+| v1.5.2 | read 2026-09-29 | 72.1 | #3 |
 
-    Nothing about jev changed between these rows. The questions, the formula and the scale did. A JevBench number without its version is not a measurement of anything in particular.
+Nothing about jev changed between these rows. The questions, the formula and the scale did. A JevBench number without its version is not a measurement of anything in particular.
+```
 
 The top of v1.4.2.2, which ranked 95 systems, was Imajev-4B at 67.37, Plumb-4B at 65.84, decider-4b v2 at 64.13, jev 1.13.0 at 63.29 and JevK5 v0.2.0 at 62.04.[^jevbench] The top of v1.5.2 is in [chapter 4](04-models.md#stock-models-on-the-public-boards), on a scale that is not comparable with v1.4.x.
 
@@ -208,12 +210,12 @@ The Decision Index, published by multimodalart with a kit by apolinario, aggrega
 
 The vLLM Semantic Router project published its Decision 1.0 models with a benchmark of its own: 54 tasks and 3,766 questions.[^decision1] Its card reports:
 
-| model | overall, Decision 1.0 benchmark |
-|---|---|
-| Decision 1.0 Eos-0.8B | 61.89 |
-| Kev 0.8B | 58.28 |
-| Qwen3.5-2B, letter readout | 57.24 |
-| Laya English | 51.03 |
+| model                      | overall, Decision 1.0 benchmark |
+| -------------------------- | ------------------------------- |
+| Decision 1.0 Eos-0.8B      | 61.89                           |
+| Kev 0.8B                   | 58.28                           |
+| Qwen3.5-2B, letter readout | 57.24                           |
+| Laya English               | 51.03                           |
 
 A benchmark published by the authors of the first row is useful for comparing their models with each other. It is weaker evidence for comparing them with anyone else's. The same holds for our own set, which was written for the FontLab router and makes no claim beyond it.
 
@@ -221,13 +223,13 @@ A benchmark published by the authors of the first row is useful for comparing th
 
 Several model cards report results on MASSIVE, a multilingual set of voice-assistant utterances. It has two label sets that are easy to confuse: **scenario**, with 18 labels, and **intent**, with 60. They are different tasks with different difficulty, and the cards do not always say which one they mean.
 
-| model | MASSIVE task | reported score | source |
-|---|---|---|---|
-| Julia-1 | scenario, all 52 locales | 71.50% macro | model card[^julia] |
-| Julia-1 | scenario, en-US | 86.75% | model card[^julia] |
-| laya | intent, English | 0.783 | README[^laya] |
-| laya | intent, 13 other languages | 0.451 | README[^laya] |
-| decider-2b on Apple MPS | scenario, 1,500 held-out examples | 0.7553 accuracy, ECE 0.0438 | README[^decider] |
+| model                   | MASSIVE task                      | reported score              | source             |
+| ----------------------- | --------------------------------- | --------------------------- | ------------------ |
+| Julia-1                 | scenario, all 52 locales          | 71.50% macro                | model card[^julia] |
+| Julia-1                 | scenario, en-US                   | 86.75%                      | model card[^julia] |
+| laya                    | intent, English                   | 0.783                       | README[^laya]      |
+| laya                    | intent, 13 other languages        | 0.451                       | README[^laya]      |
+| decider-2b on Apple MPS | scenario, 1,500 held-out examples | 0.7553 accuracy, ECE 0.0438 | README[^decider]   |
 
 A scenario score and an intent score are not two measurements of the same thing. Put them side by side only if the card says which task it used.
 
@@ -244,21 +246,20 @@ An evidence audit posted on 2026-09-26, which reviewed 28 early papers on typed 
 
 Every board in this section was created in the second half of September, after jev's launch on 2026-09-15: typed-decisions on 2026-09-16, JevBench v1.2 on 2026-09-19, jev-bench on 2026-09-20, the Decision 1.0 benchmark on 2026-09-21 and the Decision Index kit on 2026-09-22. Our own runs took place on 2026-09-22 and 2026-09-23, and on 2026-09-29 and 2026-09-30. When this chapter was written, none of the public boards had been running for more than two weeks, and JevBench had already changed its method several times. Treat their rankings, and ours, as snapshots with dates.
 
-[^tsmodels]: TypeSafe, "Models", documentation page. Read 2026-09-30. <https://docs.typesafe.ai/models>
-[^typed]: LocalLLaMA, "typed-decisions" dataset card, created 2026-09-16. Read 2026-09-30. <https://huggingface.co/datasets/LocalLLaMA/typed-decisions>
-[^julia]: SupersonicLabs, "Julia-1" model card, measured 2026-09-24. Read 2026-09-30. <https://huggingface.co/SupersonicLabs/Julia-1>
-[^jevbench]: Benchmark Heaven, "JevBench", leaderboard and harness releases, 2026-09-19 to 2026-09-24. Read 2026-09-30. <https://benchmarkheaven.com/jev-models>, <https://github.com/fstandhartinger/jevbench>
-[^decider]: Mapika, "decider" README, Standing section. Read 2026-09-30. <https://github.com/Mapika/decider>
-[^jevbench-hf]: Praveenrajus, "jev-bench" dataset card, 2026-09-20. Read 2026-09-30. <https://huggingface.co/datasets/Praveenrajus/jev-bench>
-[^index]: multimodalart and apolinario, "Decision Index" v0.2.1, 2026-09-28. <https://multimodalart-jev-decision-index.static.hf.space>, <https://github.com/apolinario/decision-index>
-[^decision1]: vLLM Semantic Router, "Decision-1.0-Eos-0.8B" model card, 2026-09-21. Read 2026-09-30. <https://huggingface.co/llm-semantic-router/Decision-1.0-Eos-0.8B>
-[^laya]: NandhaKishorM, "laya" README. Read 2026-09-30. <https://github.com/NandhaKishorM/laya>
-[^audit]: Lijuan Tang and Yuemeng Zheng, "Typed Decision Models: An Early Evidence Audit and Evaluation Checklist", arXiv 2609.32160, 2026-09-26. <https://arxiv.org/abs/2609.32160>
+\[^tsmodels\]: TypeSafe, "Models", documentation page. Read 2026-09-30. <https://docs.typesafe.ai/models>
+\[^typed\]: LocalLLaMA, "typed-decisions" dataset card, created 2026-09-16. Read 2026-09-30. <https://huggingface.co/datasets/LocalLLaMA/typed-decisions>
+\[^julia\]: SupersonicLabs, "Julia-1" model card, measured 2026-09-24. Read 2026-09-30. <https://huggingface.co/SupersonicLabs/Julia-1>
+\[^jevbench\]: Benchmark Heaven, "JevBench", leaderboard and harness releases, 2026-09-19 to 2026-09-24. Read 2026-09-30. <https://benchmarkheaven.com/jev-models>, <https://github.com/fstandhartinger/jevbench>
+\[^decider\]: Mapika, "decider" README, Standing section. Read 2026-09-30. <https://github.com/Mapika/decider>
+\[^jevbench-hf\]: Praveenrajus, "jev-bench" dataset card, 2026-09-20. Read 2026-09-30. <https://huggingface.co/datasets/Praveenrajus/jev-bench>
+\[^index\]: multimodalart and apolinario, "Decision Index" v0.2.1, 2026-09-28. <https://multimodalart-jev-decision-index.static.hf.space>, <https://github.com/apolinario/decision-index>
+\[^decision1\]: vLLM Semantic Router, "Decision-1.0-Eos-0.8B" model card, 2026-09-21. Read 2026-09-30. <https://huggingface.co/llm-semantic-router/Decision-1.0-Eos-0.8B>
+\[^laya\]: NandhaKishorM, "laya" README. Read 2026-09-30. <https://github.com/NandhaKishorM/laya>
+\[^audit\]: Lijuan Tang and Yuemeng Zheng, "Typed Decision Models: An Early Evidence Audit and Evaluation Checklist", arXiv 2609.32160, 2026-09-26. <https://arxiv.org/abs/2609.32160>
 
 ## Interactive comparisons
 
 The [benchmark explorer](results/explorer.md) recomputes speed and weight-size Pareto frontiers after filtering. Direct mode uses the mean of the cached original-text timings; translated mode uses the existing classification timings. Neither includes translation or server startup. Rune Q4 has a separately identified Metal rerun, with the earlier CPU-weight result retained. All 300 earlier public classifier rows and saved answers are preserved. Rune Q5 full Metal and Ornith Splash add two complete, separately identified configurations; the exclusions remain explicit.
-
 
 ## October remote measurements
 

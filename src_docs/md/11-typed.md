@@ -26,12 +26,12 @@ ornotto.extract(Triage, "Write a Python script that renames every .sc glyph")
 
 Each field type maps to one question kind:
 
-| Field type | Question | Value in the instance |
-|---|---|---|
-| `Literal["a", "b", ...]` of strings | choice | the chosen option |
-| `Enum` whose values are strings | choice over the values | the Enum member |
-| `bool` | yes/no | `True` when p(yes) ≥ 0.5 |
-| `float` with `ge=0` and `le=1` | yes/no | p(yes) itself |
+| Field type                          | Question               | Value in the instance    |
+| ----------------------------------- | ---------------------- | ------------------------ |
+| `Literal["a", "b", ...]` of strings | choice                 | the chosen option        |
+| `Enum` whose values are strings     | choice over the values | the Enum member          |
+| `bool`                              | yes/no                 | `True` when p(yes) ≥ 0.5 |
+| `float` with `ge=0` and `le=1`      | yes/no                 | p(yes) itself            |
 
 The field's `description` is the question. A field without one is asked by its name, with underscores turned into spaces and a question mark added: `wants_code` becomes "Wants code?". A short name makes a weak question, so describe every field.
 
@@ -73,12 +73,12 @@ wants_code("How do I open the Glyph window?")                               # Fa
 
 The return annotation picks the question:
 
-| Return type | Question | Returns |
-|---|---|---|
-| `Literal[...]` or `Enum` of strings | choice | the option, or the Enum member |
-| `bool` | yes/no | `True` or `False` |
-| `float` | yes/no | p(yes) |
-| a pydantic model | one question per field, as `extract` | the instance |
+| Return type                         | Question                             | Returns                        |
+| ----------------------------------- | ------------------------------------ | ------------------------------ |
+| `Literal[...]` or `Enum` of strings | choice                               | the option, or the Enum member |
+| `bool`                              | yes/no                               | `True` or `False`              |
+| `float`                             | yes/no                               | p(yes)                         |
+| a pydantic model                    | one question per field, as `extract` | the instance                   |
 
 Without a docstring, the function name stands in for the question. An unsupported return type raises `TypeError` when you call the function, not when you decorate it. `@ornotto.decision(decider=...)` binds the function to one `Decider`; without it, each call uses the shared default.
 
@@ -175,15 +175,15 @@ The translation step is the same code that `Decider.decide` uses, so an agent on
 
 pydantic-ai's `TypeSafeModel` decides which field types it can express, and refuses the rest with a `UserError` before any request. Its documentation lists:
 
-| Field type | Question | Output |
-|---|---|---|
-| `bool` | yes/no | `True` when p(yes) reaches the threshold, 0.5 by default |
-| `Literal[...]` or `Enum` of two or more strings | choice | the chosen option |
-| `float` with `ge=0` and `le=1` | yes/no | p(yes) |
-| whole numbers 0, 1, 2, … (up to 10 levels) with a description per level in the schema | score | the nearest level |
-| `list` of a `Literal` or `Enum` | one yes/no per option | the options answered yes |
-| a nested model of these | its fields, named `outer.inner` | the model |
-| `Literal[...]` or `Enum`, or `None` | choice, or none of these | the option, or `None` |
+| Field type                                                                            | Question                        | Output                                                   |
+| ------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------- |
+| `bool`                                                                                | yes/no                          | `True` when p(yes) reaches the threshold, 0.5 by default |
+| `Literal[...]` or `Enum` of two or more strings                                       | choice                          | the chosen option                                        |
+| `float` with `ge=0` and `le=1`                                                        | yes/no                          | p(yes)                                                   |
+| whole numbers 0, 1, 2, … (up to 10 levels) with a description per level in the schema | score                           | the nearest level                                        |
+| `list` of a `Literal` or `Enum`                                                       | one yes/no per option           | the options answered yes                                 |
+| a nested model of these                                                               | its fields, named `outer.inner` | the model                                                |
+| `Literal[...]` or `Enum`, or `None`                                                   | choice, or none of these        | the option, or `None`                                    |
 
 This is wider than `extract`: rubrics, multi-select lists and nested models all work. A rubric needs its level descriptions in the JSON schema, as `anyOf` entries with a `const` and a `description` each:
 
@@ -227,7 +227,7 @@ agent = Agent(FallbackModel(model("decider-0.8b"), "anthropic:claude-sonnet-5"),
 `TypeSafeModel` refuses plain text output, native tools, and files in the prompt or history. A local engine cannot produce any of them either.
 
 !!! quote "How it looked from the outside"
-    On the Latent Space episode with TypeSafe's chief executive, Diogo Almeida, on 2026-09-21, the host swyx summed up the argument as one that "makes the case that you should always make one or 10 or 100 Jev calls for every one reasoning call that you make."[^latent-space] A `FallbackModel` with a local engine in front is that ratio run on your own machine: the decisions stay local, and the language model is called only for the steps a decision cannot finish.
+On the Latent Space episode with TypeSafe's chief executive, Diogo Almeida, on 2026-09-21, the host swyx summed up the argument as one that "makes the case that you should always make one or 10 or 100 Jev calls for every one reasoning call that you make."[^latent-space] A `FallbackModel` with a local engine in front is that ratio run on your own machine: the decisions stay local, and the language model is called only for the steps a decision cannot finish.
 
 ### Which model to put behind an agent
 
@@ -237,17 +237,17 @@ On the FontLab router question, decider-0.8b on dohnuts is the faster of the two
 
 `TypeSafeModel` is young. TypeSafe launched jev on 2026-09-15, `TypeSafeModel` arrived in pydantic-ai 2.45.0 on 2026-09-18, and pydantic-ai kept releasing through the rest of the month. The typesafe-sdk package that it depends on had two breaking releases in the same weeks. None of the changes below alters how ornotto's adapter works with the locked versions, but each one changes what a newer install looks like.
 
-| Date | Release | What changed |
-|---|---|---|
-| 2026-09-15 | typesafe-sdk 0.6.0 | `Score.criteria` becomes an ordered sequence, not a dict keyed by integers (breaking) |
-| 2026-09-18 | pydantic-ai 2.45.0 | `TypeSafeModel` for jev |
-| 2026-09-18 | typesafe-sdk 0.7.0 | serialisation moves from msgspec to pydantic; `response_model` argument (breaking) |
+| Date       | Release            | What changed                                                                                                       |
+| ---------- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| 2026-09-15 | typesafe-sdk 0.6.0 | `Score.criteria` becomes an ordered sequence, not a dict keyed by integers (breaking)                              |
+| 2026-09-18 | pydantic-ai 2.45.0 | `TypeSafeModel` for jev                                                                                            |
+| 2026-09-18 | typesafe-sdk 0.7.0 | serialisation moves from msgspec to pydantic; `response_model` argument (breaking)                                 |
 | 2026-09-19 | pydantic-ai 2.46.0 | tool-argument filling, `typesafe_boolean_threshold`, union outputs, a refusal when a question has too many options |
-| 2026-09-21 | typesafe-sdk 0.7.1 | early API-key validation; the version ornotto locks |
-| 2026-09-24 | pydantic-ai 2.49.0 | "None of these" handling for optional fields |
-| 2026-09-25 | pydantic-ai 2.50.0 | `DecisionModel` becomes the base class, `TypeSafeModel` one subclass |
-| 2026-09-25 | pydantic-ai 2.51.0 | latest release on 2026-09-30 |
-| 2026-09-26 | typesafe-sdk 0.7.2 | an `http2` extra |
+| 2026-09-21 | typesafe-sdk 0.7.1 | early API-key validation; the version ornotto locks                                                                |
+| 2026-09-24 | pydantic-ai 2.49.0 | "None of these" handling for optional fields                                                                       |
+| 2026-09-25 | pydantic-ai 2.50.0 | `DecisionModel` becomes the base class, `TypeSafeModel` one subclass                                               |
+| 2026-09-25 | pydantic-ai 2.51.0 | latest release on 2026-09-30                                                                                       |
+| 2026-09-26 | typesafe-sdk 0.7.2 | an `http2` extra                                                                                                   |
 
 The dates come from the pydantic-ai releases page and the typesafe-sdk changelog.[^pai-releases][^sdk-changelog]
 
@@ -269,10 +269,10 @@ Before typesafe-sdk 0.6.0, a score question could carry its levels as a dict key
 
 The book's jev rows went through OpenRouter's System One path ([chapter 1](01-deciding.md#jev-the-hosted-reference)). pydantic-ai issue #8552, opened on 2026-09-19, states that OpenRouter also serves the protocol at `POST https://openrouter.ai/api/alpha/decisions`.[^pai-8552] We have not called that path, and we do not know whether the two return the same answers or whether one of them will be retired. If you move a hosted agent between them, compare a few answers first.
 
-[^ollaya-site]: ollaya, "ollaya", read 2026-09-30. <https://ollaya.dev>
-[^latent-space]: Latent Space, "Jev: System One models for Prod, not God, with Diogo Almeida, CEO, TypeSafe AI", 2026-09-21, at 01:37:25. <https://www.latent.space/p/jev>
-[^pai-releases]: pydantic, "pydantic-ai releases", read 2026-09-30. <https://github.com/pydantic/pydantic-ai/releases>
-[^sdk-changelog]: TypeSafe, "Python SDK changelog", read 2026-09-30. <https://docs.typesafe.ai/sdk/python/changelog.md>
-[^pai-8696]: pydantic, "pydantic-ai v2.50.0", 2026-09-25. <https://github.com/pydantic/pydantic-ai/releases/tag/v2.50.0>
-[^pai-8942]: pydantic, "Add `SystemOneModel` to run decision models such as CLM and Laya over the `/v1/systemone` API", pull request #8942, 2026-09-28. <https://github.com/pydantic/pydantic-ai/pull/8942>
-[^pai-8552]: pydantic, "Route Jev (TypeSafeModel) through OpenRouter's Decisions API", issue #8552, 2026-09-19. <https://github.com/pydantic/pydantic-ai/issues/8552>
+\[^ollaya-site\]: ollaya, "ollaya", read 2026-09-30. <https://ollaya.dev>
+\[^latent-space\]: Latent Space, "Jev: System One models for Prod, not God, with Diogo Almeida, CEO, TypeSafe AI", 2026-09-21, at 01:37:25. <https://www.latent.space/p/jev>
+\[^pai-releases\]: pydantic, "pydantic-ai releases", read 2026-09-30. <https://github.com/pydantic/pydantic-ai/releases>
+\[^sdk-changelog\]: TypeSafe, "Python SDK changelog", read 2026-09-30. <https://docs.typesafe.ai/sdk/python/changelog.md>
+\[^pai-8696\]: pydantic, "pydantic-ai v2.50.0", 2026-09-25. <https://github.com/pydantic/pydantic-ai/releases/tag/v2.50.0>
+\[^pai-8942\]: pydantic, "Add `SystemOneModel` to run decision models such as CLM and Laya over the `/v1/systemone` API", pull request #8942, 2026-09-28. <https://github.com/pydantic/pydantic-ai/pull/8942>
+\[^pai-8552\]: pydantic, "Route Jev (TypeSafeModel) through OpenRouter's Decisions API", issue #8552, 2026-09-19. <https://github.com/pydantic/pydantic-ai/issues/8552>

@@ -213,7 +213,6 @@ checked HTML/assets match the reviewed build, and fresh live browser acceptance
 passes the same interactions with zero JavaScript exceptions. No model process
 remains resident; pressure is normal and swap is zero.
 
-
 ## 2026-10-03 — full remote benchmarks and report rebuild
 
 Completed all nine requested endpoints on 106 distinct inputs each: 954
@@ -373,7 +372,6 @@ The native macOS wheel and sdist build passed; 51 package tests passed.
 Private input and download tests: 56 passed, one optional test skipped.
 Issue 102 remains in progress: the other downloads and measurements need storage;
 JPT Q8 files are absent from the requested repositories. Initial publication passed Pages run 37033687821 and fresh live-page checks.
-
 
 ## 2026-09-30 — issue 101: the book for the second benchmark round
 

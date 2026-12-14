@@ -3,23 +3,20 @@
 # a GitHub release when the run was started by a version tag. publish.sh downloads the artifacts and
 # uploads them to PyPI.
 name: wheels
-
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
   linux:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { runner: ubuntu-24.04, arch: x86_64 }
-          - { runner: ubuntu-24.04-arm, arch: aarch64 }
+          - {runner: ubuntu-24.04, arch: x86_64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64}
     runs-on: ${{ matrix.runner }}
     container: quay.io/pypa/manylinux_2_28_${{ matrix.arch }}
     env:
@@ -27,7 +24,7 @@ jobs:
     steps:
       - run: git config --global --add safe.directory '*'
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0, submodules: recursive }
+        with: {fetch-depth: 0, submodules: recursive}
       - uses: astral-sh/setup-uv@v6
       - run: uv build --wheel --python /opt/python/cp312-cp312/bin/python
       - run: |
@@ -38,7 +35,6 @@ jobs:
         with:
           name: dist-linux-${{ matrix.arch }}
           path: dist/*.whl
-
   macos-windows:
     strategy:
       fail-fast: false
@@ -49,7 +45,7 @@ jobs:
     continue-on-error: ${{ matrix.runner == 'windows-2022' }}
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0, submodules: recursive }
+        with: {fetch-depth: 0, submodules: recursive}
       - uses: astral-sh/setup-uv@v6
       - run: uv build --wheel --python 3.12
       - run: |
@@ -62,24 +58,22 @@ jobs:
         with:
           name: dist-${{ matrix.runner }}
           path: dist/*.whl
-
   sdist:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
       - run: uv build --sdist
       - uses: actions/upload-artifact@v4
-        with: { name: dist-sdist, path: dist/*.tar.gz }
-
+        with: {name: dist-sdist, path: dist/*.tar.gz}
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [linux, macos-windows, sdist]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
-        with: { pattern: dist-*, path: dist, merge-multiple: true }
+        with: {pattern: dist-*, path: dist, merge-multiple: true}
       - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

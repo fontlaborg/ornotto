@@ -19,6 +19,7 @@ The book at **[fontlab.org/ornotto](https://fontlab.org/ornotto/)** explains how
 The [interactive explorer](https://fontlab.org/ornotto/results/explorer/) filters by accuracy floor, engine and CPU/GPU execution, with speed and weight-size Pareto frontiers. Run `python3 src_docs/gen_diagrams.py --out explorer.html` to produce an offline report from the public JSON. Rune Q5 full Metal adds 64/64 at 153.3 ms, versus 65/65 at 962.3 ms mixed; Ornith Splash is benchmark-only at 62/63 and 322.4/328.5 ms. Rune Q4 has a separate Metal run: 63/64 at 124.8 ms, against 487.1 ms with CPU weights.
 
 ## Install
+
 ```sh
 uv add ornotto                      # or: pip install ornotto
 uv add "ornotto[pydantic-ai]"       # with the pydantic-ai integration
@@ -87,24 +88,24 @@ remote = ornotto.Decider("decider", url="http://127.0.0.1:8298")   # an engine y
 
 `ornotto models` lists the registered models:
 
-| name | engines | family | GB | licence |
-|---|---|---|---:|---|
-| `decider-0.8b` | dohnuts, pcd | dedicated | 0.8 | apache-2.0 |
-| `decider-2b` | dohnuts, pcd | dedicated | 2.0 | apache-2.0 |
-| `kev-0.8b` | dohnuts | dedicated | 0.8 | apache-2.0 |
-| `tev1-0.8b` | dohnuts | dedicated | 0.8 | unresolved |
-| `jet-4b` | dohnuts | dedicated | 4.5 | apache-2.0 |
-| `this-that-1.2` | dohnuts | dedicated | 1.3 | mit |
-| `jpt-4b`, `jpt-9b` | dohnuts, pcd | dedicated | 2.7, 5.6 | cc-by-nc-4.0 |
-| `rune-26b-a4b` | pcd | dedicated | 13.3 | apache-2.0 |
-| `dohnuts-0.8b` | dohnuts | dedicated | 0.8 | cc-by-nc-sa-4.0 |
-| `qwen3.5-0.8b`, `qwen3.5-2b`, `qwen3.5-4b` | pcd | vanilla | 0.8, 1.4, 3.0 | apache-2.0 |
-| `qwen3.5-4b-hmm` | pcd | fine-tuned | 2.7 | apache-2.0 |
-| `jevk5-4b`, `openjev-35b-a3b` | pcd | fine-tuned | 2.7, 21.2 | apache-2.0 |
-| `ollaya-kev-0.8b`, `ollaya-decider-0.8b`, `ollaya-laya-en`, `ollaya-laya-multilingual`, `ollaya-nli-modernbert-large`, `ollaya-gliclass-large`, `ollaya-von-1.1`, `ollaya-decision-eos` | ollaya | dedicated | 0.7–1.8 | apache-2.0 |
-| `laya-multilingual-mlx` | laya-mlx | dedicated | 0.64 | apache-2.0 |
-| `xdecision-f16`, `xdecision-q8` | xdecision | dedicated | 0.70, 0.40 | apache-2.0 |
-| `ollaya-winnow-12b`, `ollaya-clm-8b` | ollaya | dedicated | 12.7, 16.5 | apache-2.0 |
+| name                                                                                                                                                                                    | engines      | family     |            GB | licence         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- | ------------: | --------------- |
+| `decider-0.8b`                                                                                                                                                                          | dohnuts, pcd | dedicated  |           0.8 | apache-2.0      |
+| `decider-2b`                                                                                                                                                                            | dohnuts, pcd | dedicated  |           2.0 | apache-2.0      |
+| `kev-0.8b`                                                                                                                                                                              | dohnuts      | dedicated  |           0.8 | apache-2.0      |
+| `tev1-0.8b`                                                                                                                                                                             | dohnuts      | dedicated  |           0.8 | unresolved      |
+| `jet-4b`                                                                                                                                                                                | dohnuts      | dedicated  |           4.5 | apache-2.0      |
+| `this-that-1.2`                                                                                                                                                                         | dohnuts      | dedicated  |           1.3 | mit             |
+| `jpt-4b`, `jpt-9b`                                                                                                                                                                      | dohnuts, pcd | dedicated  |      2.7, 5.6 | cc-by-nc-4.0    |
+| `rune-26b-a4b`                                                                                                                                                                          | pcd          | dedicated  |          13.3 | apache-2.0      |
+| `dohnuts-0.8b`                                                                                                                                                                          | dohnuts      | dedicated  |           0.8 | cc-by-nc-sa-4.0 |
+| `qwen3.5-0.8b`, `qwen3.5-2b`, `qwen3.5-4b`                                                                                                                                              | pcd          | vanilla    | 0.8, 1.4, 3.0 | apache-2.0      |
+| `qwen3.5-4b-hmm`                                                                                                                                                                        | pcd          | fine-tuned |           2.7 | apache-2.0      |
+| `jevk5-4b`, `openjev-35b-a3b`                                                                                                                                                           | pcd          | fine-tuned |     2.7, 21.2 | apache-2.0      |
+| `ollaya-kev-0.8b`, `ollaya-decider-0.8b`, `ollaya-laya-en`, `ollaya-laya-multilingual`, `ollaya-nli-modernbert-large`, `ollaya-gliclass-large`, `ollaya-von-1.1`, `ollaya-decision-eos` | ollaya       | dedicated  |       0.7–1.8 | apache-2.0      |
+| `laya-multilingual-mlx`                                                                                                                                                                 | laya-mlx     | dedicated  |          0.64 | apache-2.0      |
+| `xdecision-f16`, `xdecision-q8`                                                                                                                                                         | xdecision    | dedicated  |    0.70, 0.40 | apache-2.0      |
+| `ollaya-winnow-12b`, `ollaya-clm-8b`                                                                                                                                                    | ollaya       | dedicated  |    12.7, 16.5 | apache-2.0      |
 
 JPT and ThisThat registry entries use Q4_K_M; Rune uses Q3_K_M. JPT's
 non-commercial weights require their own licence review. Its Q8_0 benchmark
@@ -190,6 +191,7 @@ The book sources live in `src_docs/`; Pages publishes `docs/` with the shared Fo
 ornotto is Apache-2.0. The wheels contain dohnuts.cpp (Apache-2.0), pcdServer, llama.cpp, cpp-httplib and nlohmann/json (MIT). Their notices are in `licenses/`. ollaya (Apache-2.0) is installed separately. Model weights keep their own licences, listed above.
 
 <!-- shared-theme-integration:start -->
+
 ## Shared FontLab theme integration
 
 This repository is part of the FontLab theme 2026 rollout: ornotto documentation with fontlab editorial chrome.
@@ -197,4 +199,5 @@ This repository is part of the FontLab theme 2026 rollout: ornotto documentation
 publication route, control ownership, shared visual changes and verification.
 Use the [public setup guide](https://i.fontlab.com/fltheme26/) and
 [MaterialX starter](https://i.fontlab.com/fltheme26/starter.zip) for new sites.
+
 <!-- shared-theme-integration:end -->

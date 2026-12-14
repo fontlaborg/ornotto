@@ -77,13 +77,13 @@ TypeSafe announced jev on 15 September 2026, in a post by its founder Diogo Alme
 
 The price follows from the design. A language model is billed for the tokens it reads and, at a higher rate, for the tokens it writes. jev writes nothing, so TypeSafe charges only for input: $0.042 per million input tokens, with output listed as "FREE (too cheap to meter)".[^launch] The model page adds the working limits:[^models]
 
-| | jev 1.13.0, as documented on 30 September 2026 |
-|---|---|
-| Price | $0.042 per million input tokens; output not charged |
-| Rate limits | 100K tokens per second, 40 requests per second |
-| Context | 64k tokens per request, of which 32k cover the state plus the longest question |
-| Input | text only |
-| Languages | English first; "Other languages, including CJK scripts, are handled but not equally well" |
+|                    | jev 1.13.0, as documented on 30 September 2026                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------- |
+| Price              | $0.042 per million input tokens; output not charged                                                |
+| Rate limits        | 100K tokens per second, 40 requests per second                                                     |
+| Context            | 64k tokens per request, of which 32k cover the state plus the longest question                     |
+| Input              | text only                                                                                          |
+| Languages          | English first; "Other languages, including CJK scripts, are handled but not equally well"          |
 | Options per choice | up to 255, per the launch post; above that TypeSafe scores the options separately and then chooses |
 
 The launch also came with a $40M seed round led by DCVC, as reported by BusinessWire on the same day.[^funding] The Hacker News thread on the launch post collected 1,989 points and 520 comments.[^hn-launch] Three days later TechCrunch reported that "the company briefly lost the ability to serve users from its API because demand was so high."[^techcrunch]
@@ -97,7 +97,7 @@ A hosted alias is a pointer, not a model. Our harness called `jev-latest`, and t
 Almeida addressed this on the Latent Space podcast on 21 September: "We will not change our models when we deploy them. That is insane." In the same conversation he left the door open to keeping the current build around: "there is a world that we might temporarily LTS what is right now Jev 1.13.0."[^latent] A new build would arrive under a new version name, and the alias would move to it. [Why run decisions locally](#why-run-decisions-locally) explains why that still matters for a threshold you have tuned.
 
 !!! quote "How it looked from the outside"
-    Simon Willison wrote about jev on 21 September: "I'm with Maggie Appleton, I think "decision models" is a better name for these." He also noted that its input price was "cheaper even than OpenAI's GPT-5 Nano".[^willison] On Latent Space, swyx summed up the pitch as a framing that "makes the case that you should always make one or 10 or 100 Jev calls for every one reasoning call that you make."[^latent] Not everyone was convinced. A Hacker News commenter, hbrn, wrote on 22 September: "$40m in funding, 2 years in stealth. Performs on-par with SemIf which was built in a couple days".
+Simon Willison wrote about jev on 21 September: "I'm with Maggie Appleton, I think "decision models" is a better name for these." He also noted that its input price was "cheaper even than OpenAI's GPT-5 Nano".[^willison] On Latent Space, swyx summed up the pitch as a framing that "makes the case that you should always make one or 10 or 100 Jev calls for every one reasoning call that you make."[^latent] Not everyone was convinced. A Hacker News commenter, hbrn, wrote on 22 September: "$40m in funding, 2 years in stealth. Performs on-par with SemIf which was built in a couple days".
 
 ### Other hosted decision services
 
@@ -167,13 +167,13 @@ The **benchmarks** part (chapters 5 to 9) describes how the router set was measu
 
 The **package** part (chapters 10 to 12) documents `ornotto`, shows how to use it from plain Python and from pydantic-ai, and ends with a guide to choosing an engine and model, and to building and contributing.
 
-[^launch]: Diogo Almeida, TypeSafe, "Introducing System One Models & Jev", 2026-09-15. <https://typesafe.ai/blog/introducing-system-one-models-and-jev>
-[^models]: TypeSafe, "Models", documentation, read 2026-09-30. <https://docs.typesafe.ai/models>
-[^funding]: BusinessWire, "TypeSafe AI Emerges From Stealth With $40M in Funding", 2026-09-15. <https://www.businesswire.com/news/home/20260915525333/en/>
-[^hn-launch]: Hacker News, discussion of the jev launch post, 2026-09-15. <https://news.ycombinator.com/item?id=49717558>
-[^techcrunch]: TechCrunch, "A new kind of AI model from a ChatGPT inventor is thrilling developers", 2026-09-18. <https://techcrunch.com/2026/09/18/a-new-kind-of-ai-model-from-a-chatgpt-inventor-is-thrilling-developers/>
-[^latent]: Latent Space, "Jev: System One models for Prod, not God", podcast with Diogo Almeida, 2026-09-21. <https://www.latent.space/p/jev>
-[^willison]: Simon Willison, "Jev introduces a new shape of LLM", 2026-09-21. <https://simonwillison.net/2026/Sep/21/jev/>
-[^openai]: Frederic Lardinois, The New Stack, report on OpenAI's Decision API, 2026-09-29. <https://thenewstack.io/openai-decision-api-luna/>
-[^liquid]: Liquid AI, "Decision models", documentation, read 2026-09-30. <https://docs.liquid.ai/lfm/models/decision-models>
-[^wild]: arXiv 2609.30216, "Jev in the Wild", 2026-09-24. <https://arxiv.org/abs/2609.30216>
+\[^launch\]: Diogo Almeida, TypeSafe, "Introducing System One Models & Jev", 2026-09-15. <https://typesafe.ai/blog/introducing-system-one-models-and-jev>
+\[^models\]: TypeSafe, "Models", documentation, read 2026-09-30. <https://docs.typesafe.ai/models>
+\[^funding\]: BusinessWire, "TypeSafe AI Emerges From Stealth With $40M in Funding", 2026-09-15. <https://www.businesswire.com/news/home/20260915525333/en/>
+\[^hn-launch\]: Hacker News, discussion of the jev launch post, 2026-09-15. <https://news.ycombinator.com/item?id=49717558>
+\[^techcrunch\]: TechCrunch, "A new kind of AI model from a ChatGPT inventor is thrilling developers", 2026-09-18. <https://techcrunch.com/2026/09/18/a-new-kind-of-ai-model-from-a-chatgpt-inventor-is-thrilling-developers/>
+\[^latent\]: Latent Space, "Jev: System One models for Prod, not God", podcast with Diogo Almeida, 2026-09-21. <https://www.latent.space/p/jev>
+\[^willison\]: Simon Willison, "Jev introduces a new shape of LLM", 2026-09-21. <https://simonwillison.net/2026/Sep/21/jev/>
+\[^openai\]: Frederic Lardinois, The New Stack, report on OpenAI's Decision API, 2026-09-29. <https://thenewstack.io/openai-decision-api-luna/>
+\[^liquid\]: Liquid AI, "Decision models", documentation, read 2026-09-30. <https://docs.liquid.ai/lfm/models/decision-models>
+\[^wild\]: arXiv 2609.30216, "Jev in the Wild", 2026-09-24. <https://arxiv.org/abs/2609.30216>

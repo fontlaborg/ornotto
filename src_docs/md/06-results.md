@@ -17,10 +17,10 @@ HTTP and tokenization use CPU. This is configured placement, not an operation
 trace. The native heads return choice, noul and score; the router uses choice.
 
 | native runtime / storage | translated | direct | translated ms | direct ms | weights GB |
-|---|---:|---:|---:|---:|---:|
-| Laya MLX 0.3.0 / FP16 | 52/67 | 49/67 | 11.4 | 11.2 | 0.64 |
-| xDecision / F16 | 44/67 | 43/67 | 14.9 | 15.1 | 0.70 |
-| xDecision / Q8_0 | 45/67 | 43/67 | 14.3 | 14.2 | 0.40 |
+| ------------------------ | ---------: | -----: | ------------: | --------: | ---------: |
+| Laya MLX 0.3.0 / FP16    |      52/67 |  49/67 |          11.4 |      11.2 |       0.64 |
+| xDecision / F16          |      44/67 |  43/67 |          14.9 |      15.1 |       0.70 |
+| xDecision / Q8_0         |      45/67 |  43/67 |          14.3 |      14.2 |       0.40 |
 
 xDecision Q8_0 expands to dense FP16 at load. Its size column measures the
 stored file, not resident RAM. Its runtime is pinned to
@@ -40,47 +40,47 @@ All nine requested endpoints were measured on the same 67 queries, in translated
 
 Six endpoints use a native five-way **choice**. Respan's three endpoints support **noul** only: each request contains five independent yes/no questions using the same task descriptions. We choose the largest P(true), then normalize the five values for the routing report. This **noul OVR** readout is labelled separately; its values are not calibrated exclusive-choice probabilities. Choose **OpenRouter API** in the explorer's engine filter to select ten recorded runs of nine endpoints. Its table shows the readout for each run.
 
---8<-- "tables/remote.html"
+--8\<-- "tables/remote.html"
 
 ## Issue 102: October additions
 
 The 32 additions were measured on 2 October 2026. They use the same 67 queries and recorded translation choices as the earlier round. Each model ran alone. The 258 earlier result rows are unchanged.
 
-| method | translated | direct | ms/query | weights GB | C/G |
-|---|---:|---:|---:|---:|---|
-| `pcdserver@rune-mradermacher-26b-a4b-q5` | 65/67 | 65/67 | 962.3 | 19.13 | C+G |
-| `pcdserver@rune-mradermacher-26b-a4b-q3` | 64/67 | 64/67 | 146.1 | 13.29 | G |
-| `dohnuts-metal@jpt-4b-q8` | 64/67 | 64/67 | 335.6 | 4.48 | G |
-| `pcdserver@rune-mradermacher-26b-a4b-q8` | 64/67 | 64/67 | 758.1 | 26.86 | C |
-| `pcdserver@jpt-4b-q8` | 63/67 | 64/67 | 86.3 | 4.48 | G |
-| `pcdserver@jpt-4b-q4` | 63/67 | 64/67 | 93.0 | 2.71 | G |
-| `pcdserver@jpt-9b-q5` | 63/67 | 64/67 | 155.2 | 6.47 | G |
-| `dohnuts-metal@jpt-4b-q5` | 63/67 | 64/67 | 367.0 | 3.07 | G |
-| `pcdserver@rune-mradermacher-26b-a4b-q4-metal` | 63/67 | 64/67 | 124.8 | 16.80 | G |
-| `pcdserver@rune-mradermacher-26b-a4b-q4` | 63/67 | 64/67 | 487.1 | 16.80 | C+G |
-| `dohnuts-metal@jpt-9b-q5` | 63/67 | 64/67 | 619.6 | 6.47 | G |
-| `dohnuts-metal@jpt-9b-q4` | 63/67 | 64/67 | 619.8 | 5.63 | G |
-| `dohnuts-metal@jpt-9b-q8` | 63/67 | 64/67 | 624.7 | 9.53 | G |
-| `pcdserver@jpt-4b-q5` | 62/67 | 63/67 | 99.4 | 3.07 | G |
-| `dohnuts-metal@jet-4b-q8` | 62/67 | 63/67 | 281.4 | 4.48 | G |
-| `dohnuts-metal@jpt-4b-q4` | 62/67 | 62/67 | 290.6 | 2.71 | G |
-| `dohnuts-metal@jpt-9b-q3` | 61/67 | 64/67 | 636.7 | 4.62 | G |
-| `pcdserver@jpt-9b-q4` | 61/67 | 63/67 | 137.3 | 5.63 | G |
-| `pcdserver@jpt-9b-q8` | 61/67 | 63/67 | 141.8 | 9.53 | G |
-| `dohnuts-metal@jpt-4b-q3` | 61/67 | 63/67 | 315.0 | 2.26 | G |
-| `coreml@kev-0.8b-fp16-l512` | 60/67 | 62/67 | 121.3 | 1.51 | C+G |
-| `pcdserver@jpt-9b-q3` | 60/67 | 62/67 | 139.2 | 4.62 | G |
-| `pcdserver@jpt-4b-q3` | 60/67 | 60/67 | 93.7 | 2.26 | G |
-| `mlx@tev1-0.8b-4bit` | 60/67 | 59/67 | 64.8 | 0.42 | G |
-| `dohnuts-metal@tev1-0.8b-q8` | 59/67 | 62/67 | 61.5 | 0.81 | G |
-| `dohnuts-metal@this-that-model-1.2-q3` | 57/67 | 56/67 | 113.1 | 1.10 | G |
-| `systemone@kev-ggmlc-0.8b-q8` | 57/67 | 45/67 | 199.8 | 0.83 | G |
-| `systemone@bosun-1.7b-q5` | 55/67 | 55/67 | 130.8 | 1.26 | G |
-| `dohnuts-metal@this-that-model-1.2-q5` | 54/67 | 57/67 | 117.4 | 1.41 | G |
-| `systemone@kev-ggmlc-0.8b-q4` | 54/67 | 43/67 | 207.2 | 0.96 | G |
-| `dohnuts-metal@this-that-model-1.2-q8` | 53/67 | 57/67 | 107.8 | 2.01 | G |
-| `dohnuts-metal@this-that-model-1.2-q4` | 51/67 | 51/67 | 110.5 | 1.27 | G |
-| `dohnuts-metal@this-that-model-1.2-q2` | 21/67 | 18/67 | 112.2 | 0.97 | G |
+| method                                         | translated | direct | ms/query | weights GB | C/G |
+| ---------------------------------------------- | ---------: | -----: | -------: | ---------: | --- |
+| `pcdserver@rune-mradermacher-26b-a4b-q5`       |      65/67 |  65/67 |    962.3 |      19.13 | C+G |
+| `pcdserver@rune-mradermacher-26b-a4b-q3`       |      64/67 |  64/67 |    146.1 |      13.29 | G   |
+| `dohnuts-metal@jpt-4b-q8`                      |      64/67 |  64/67 |    335.6 |       4.48 | G   |
+| `pcdserver@rune-mradermacher-26b-a4b-q8`       |      64/67 |  64/67 |    758.1 |      26.86 | C   |
+| `pcdserver@jpt-4b-q8`                          |      63/67 |  64/67 |     86.3 |       4.48 | G   |
+| `pcdserver@jpt-4b-q4`                          |      63/67 |  64/67 |     93.0 |       2.71 | G   |
+| `pcdserver@jpt-9b-q5`                          |      63/67 |  64/67 |    155.2 |       6.47 | G   |
+| `dohnuts-metal@jpt-4b-q5`                      |      63/67 |  64/67 |    367.0 |       3.07 | G   |
+| `pcdserver@rune-mradermacher-26b-a4b-q4-metal` |      63/67 |  64/67 |    124.8 |      16.80 | G   |
+| `pcdserver@rune-mradermacher-26b-a4b-q4`       |      63/67 |  64/67 |    487.1 |      16.80 | C+G |
+| `dohnuts-metal@jpt-9b-q5`                      |      63/67 |  64/67 |    619.6 |       6.47 | G   |
+| `dohnuts-metal@jpt-9b-q4`                      |      63/67 |  64/67 |    619.8 |       5.63 | G   |
+| `dohnuts-metal@jpt-9b-q8`                      |      63/67 |  64/67 |    624.7 |       9.53 | G   |
+| `pcdserver@jpt-4b-q5`                          |      62/67 |  63/67 |     99.4 |       3.07 | G   |
+| `dohnuts-metal@jet-4b-q8`                      |      62/67 |  63/67 |    281.4 |       4.48 | G   |
+| `dohnuts-metal@jpt-4b-q4`                      |      62/67 |  62/67 |    290.6 |       2.71 | G   |
+| `dohnuts-metal@jpt-9b-q3`                      |      61/67 |  64/67 |    636.7 |       4.62 | G   |
+| `pcdserver@jpt-9b-q4`                          |      61/67 |  63/67 |    137.3 |       5.63 | G   |
+| `pcdserver@jpt-9b-q8`                          |      61/67 |  63/67 |    141.8 |       9.53 | G   |
+| `dohnuts-metal@jpt-4b-q3`                      |      61/67 |  63/67 |    315.0 |       2.26 | G   |
+| `coreml@kev-0.8b-fp16-l512`                    |      60/67 |  62/67 |    121.3 |       1.51 | C+G |
+| `pcdserver@jpt-9b-q3`                          |      60/67 |  62/67 |    139.2 |       4.62 | G   |
+| `pcdserver@jpt-4b-q3`                          |      60/67 |  60/67 |     93.7 |       2.26 | G   |
+| `mlx@tev1-0.8b-4bit`                           |      60/67 |  59/67 |     64.8 |       0.42 | G   |
+| `dohnuts-metal@tev1-0.8b-q8`                   |      59/67 |  62/67 |     61.5 |       0.81 | G   |
+| `dohnuts-metal@this-that-model-1.2-q3`         |      57/67 |  56/67 |    113.1 |       1.10 | G   |
+| `systemone@kev-ggmlc-0.8b-q8`                  |      57/67 |  45/67 |    199.8 |       0.83 | G   |
+| `systemone@bosun-1.7b-q5`                      |      55/67 |  55/67 |    130.8 |       1.26 | G   |
+| `dohnuts-metal@this-that-model-1.2-q5`         |      54/67 |  57/67 |    117.4 |       1.41 | G   |
+| `systemone@kev-ggmlc-0.8b-q4`                  |      54/67 |  43/67 |    207.2 |       0.96 | G   |
+| `dohnuts-metal@this-that-model-1.2-q8`         |      53/67 |  57/67 |    107.8 |       2.01 | G   |
+| `dohnuts-metal@this-that-model-1.2-q4`         |      51/67 |  51/67 |    110.5 |       1.27 | G   |
+| `dohnuts-metal@this-that-model-1.2-q2`         |      21/67 |  18/67 |    112.2 |       0.97 | G   |
 
 Kev uses the [FluidInference Core ML export](https://huggingface.co/FluidInference/kev-0.8b-coreml), the L512/K16 single-question row on CPU and GPU. This is not the fused multi-question path. Its fitted temperature is already in the graph. Tev1 uses the native decision prompt with thinking disabled and a single forward pass over option-letter logits, on [dohnuts Q8](https://huggingface.co/DreamBlooms/Tev1-0.8B-experimental-GGUF) and [MLX 4-bit](https://huggingface.co/SirSahOl/Tev1-0.8B-experimental-chat-mlx-4bit). Its release licence is unresolved, and temperature 1.0 does not establish calibration.
 
@@ -100,7 +100,7 @@ All 24 requested weight variants are covered by these 32 measurements. The two m
 
 The fifteen best methods, ordered by translated accuracy, then direct accuracy, then speed:
 
---8<-- "tables/top.html"
+--8\<-- "tables/top.html"
 
 Five findings stand out from the first round of 208 methods, three more from the next 50, and the October additions bring Rune Q5 to 65/67 in both modes.
 
@@ -117,7 +117,7 @@ Five findings stand out from the first round of 208 methods, three more from the
 
 All 320 methods are in the table below. Click a column header to sort by it, and click again to reverse the order. Type in the box to keep only the rows that contain every word you type: `pcdServer hmm` keeps the Hmm model on pcdServer, and `dedicated Metal` keeps the dedicated models on dohnuts (Metal). [Chapter 5](05-method.md#what-the-numbers-mean) defines every column. An empty direct cell means the model was trained on English only and was sent the translated text alone. A method marked † carries a licence note, which its tooltip shows.
 
---8<-- "tables/classifiers.html"
+--8\<-- "tables/classifiers.html"
 
 Some reading notes:
 
@@ -133,32 +133,32 @@ The October retry also measured Ornith on Splash: 62/67 translated at 322.4 ms, 
 
 Most methods run on pcdServer, because it takes any chat GGUF: 173 of the 320. The other engines and runtimes ran only the models they were built for. The best method on each:
 
-| engine or runtime | methods | best method | translated / direct | ms/query | C/G |
-|---|---:|---|---|---:|---|
-| Core AI | 3 | `coreai@gliner25-decide` | 61 / – | 26.9 | A |
-| Core ML | 3 | `coreml@gliner25-decide-fp16-l256-cpu-gpu` | 61 / – | 21.9 | C+G |
-| Core ML, Neural Engine | 2 | `laya-coreml-ane-w8-compact` | 48 / 49 | 4.5 | C+N |
-| ExecuTorch (MLX) | 2 | `executorch@decider-0.8b-fp16` | 61 / 60 | 89.7 | G |
-| Laya MLX (native) | 1 | `systemone@laya-mlx-package-fp16` | 52 / 49 | 11.4 | G |
-| MLX | 9 | `mlx@openjev-35b-a3b-4bit` | 63 / 62 | 250.0 | G |
-| ONNX Runtime | 8 | `onnx@gliner25-decide-fp32` | 61 / – | 67.3 | C |
-| OpenRouter API | 10 | `openrouter@typesafe/jev-1.13` | 65 / 65 | 364.4 | R |
-| PyTorch | 4 | `torch@decider-4b-bf16` | 63 / 65 | 348.2 | G |
-| Splash (Metal) | 1 | `splash@ornith-1.5-35b-a3b-splash` | 62 / 63 | 322.4 | G |
-| System One server | 11 | `systemone@neohorse-4b-q8` | 64 / 64 | 273.1 | G |
-| dohnuts (CPU) | 1 | `dohnuts@decider-0.8b-dreamblooms-q8` | 62 / 60 | 275.2 | C |
-| dohnuts (Metal) | 27 | `dohnuts-metal@decider-35b-a3b-q4` | 64 / 64 | 266.3 | G |
-| ggmlc (Metal) | 2 | `systemone@kev-ggmlc-0.8b-q8` | 57 / 45 | 199.8 | G |
-| laya.cpp | 5 | `kev-4b-gguf` | 62 / 55 | 1,103.1 | G |
-| llama-cpp-python (Metal) | 1 | `systemone@bosun-1.7b-q5` | 55 / 55 | 130.8 | G |
-| llama.cpp + MLX head | 1 | `gguf-head@jev-omni-q3-last-mlx` | 64 / 64 | 908.4 | G |
-| llama.cpp + MPS head | 2 | `gguf-head@laya-neutron-ml-mps` | 54 / 51 | 50.3 | G |
-| llama.cpp embeddings | 6 | `laya-wd-gguf-q8` | 52 / 49 | 44.4 | C+G |
-| llama.cpp embeddings + head | 5 | `gguf-head@jev-omni-q3` | 64 / 64 | 1,222.3 | C+G |
-| ollaya | 10 | `ollaya@winnow-12b` | 64 / 65 | 891.1 | G |
-| pcdServer | 173 | `pcdserver@rune-mradermacher-26b-a4b-q5` | 65 / 65 | 962.3 | C+G |
-| slot (llama-server) | 20 | `slot@rune-26b-a4b-q3` | 65 / 57 | 366.6 | G |
-| xDecision (MLX) | 2 | `systemone@xdecision-q8-mlx` | 45 / 43 | 14.3 | G |
+| engine or runtime           | methods | best method                                | translated / direct | ms/query | C/G |
+| --------------------------- | ------: | ------------------------------------------ | ------------------- | -------: | --- |
+| Core AI                     |       3 | `coreai@gliner25-decide`                   | 61 / –              |     26.9 | A   |
+| Core ML                     |       3 | `coreml@gliner25-decide-fp16-l256-cpu-gpu` | 61 / –              |     21.9 | C+G |
+| Core ML, Neural Engine      |       2 | `laya-coreml-ane-w8-compact`               | 48 / 49             |      4.5 | C+N |
+| ExecuTorch (MLX)            |       2 | `executorch@decider-0.8b-fp16`             | 61 / 60             |     89.7 | G   |
+| Laya MLX (native)           |       1 | `systemone@laya-mlx-package-fp16`          | 52 / 49             |     11.4 | G   |
+| MLX                         |       9 | `mlx@openjev-35b-a3b-4bit`                 | 63 / 62             |    250.0 | G   |
+| ONNX Runtime                |       8 | `onnx@gliner25-decide-fp32`                | 61 / –              |     67.3 | C   |
+| OpenRouter API              |      10 | `openrouter@typesafe/jev-1.13`             | 65 / 65             |    364.4 | R   |
+| PyTorch                     |       4 | `torch@decider-4b-bf16`                    | 63 / 65             |    348.2 | G   |
+| Splash (Metal)              |       1 | `splash@ornith-1.5-35b-a3b-splash`         | 62 / 63             |    322.4 | G   |
+| System One server           |      11 | `systemone@neohorse-4b-q8`                 | 64 / 64             |    273.1 | G   |
+| dohnuts (CPU)               |       1 | `dohnuts@decider-0.8b-dreamblooms-q8`      | 62 / 60             |    275.2 | C   |
+| dohnuts (Metal)             |      27 | `dohnuts-metal@decider-35b-a3b-q4`         | 64 / 64             |    266.3 | G   |
+| ggmlc (Metal)               |       2 | `systemone@kev-ggmlc-0.8b-q8`              | 57 / 45             |    199.8 | G   |
+| laya.cpp                    |       5 | `kev-4b-gguf`                              | 62 / 55             |  1,103.1 | G   |
+| llama-cpp-python (Metal)    |       1 | `systemone@bosun-1.7b-q5`                  | 55 / 55             |    130.8 | G   |
+| llama.cpp + MLX head        |       1 | `gguf-head@jev-omni-q3-last-mlx`           | 64 / 64             |    908.4 | G   |
+| llama.cpp + MPS head        |       2 | `gguf-head@laya-neutron-ml-mps`            | 54 / 51             |     50.3 | G   |
+| llama.cpp embeddings        |       6 | `laya-wd-gguf-q8`                          | 52 / 49             |     44.4 | C+G |
+| llama.cpp embeddings + head |       5 | `gguf-head@jev-omni-q3`                    | 64 / 64             |  1,222.3 | C+G |
+| ollaya                      |      10 | `ollaya@winnow-12b`                        | 64 / 65             |    891.1 | G   |
+| pcdServer                   |     173 | `pcdserver@rune-mradermacher-26b-a4b-q5`   | 65 / 65             |    962.3 | C+G |
+| slot (llama-server)         |      20 | `slot@rune-26b-a4b-q3`                     | 65 / 57             |    366.6 | G   |
+| xDecision (MLX)             |       2 | `systemone@xdecision-q8-mlx`               | 45 / 43             |     14.3 | G   |
 
 A dash is a direct score that does not apply: GLiNER2.5-Decide was trained on English only.
 
@@ -189,19 +189,19 @@ The 50 methods added in the second round were mostly dedicated decision models t
 The same decision models are ranked on several public boards, and by their own publishers. None of these numbers comes from our run, and none of them can be compared with a score out of 67. They are here so that you can see where our result agrees with the outside view and where it does not.
 
 !!! note "Reported by others, not measured by us"
-    The tables in this section copy published figures. Each names its board, its version where it has one, and the date the figure was measured or read. Numbers from different boards use different questions, different metrics and different clients, so a row in one table says nothing about a row in another.
+The tables in this section copy published figures. Each names its board, its version where it has one, and the date the figure was measured or read. Numbers from different boards use different questions, different metrics and different clients, so a row in one table says nothing about a row in another.
 
 ### typed-decisions
 
 The Hugging Face dataset `LocalLLaMA/typed-decisions` was created on 16 September 2026. Its test split has 400 cases and 2,000 decisions from four workflows: agent-trace observability, customer service, invoice processing and security incidents. Its leaderboard, read on 30 September 2026:[^td]
 
-| # | Model | Accuracy ↑ | KL from gold ↓ | Brier ↓ | ECE ↓ | p50 latency |
-|---|---|---|---|---|---|---|
-| 1 | meraGPT Decider 1 (`sd-1`), hosted | 0.768 | 0.096 | 0.052 | 0.180 | 526 ms |
-| 2 | Liquid AI d1 (`d1:free`), hosted, measured 2026-09-30 | 0.742 | 0.475 | 0.155 | 0.124 | 525 ms |
-| 3 | TypeSafe jev 1.13.0, hosted, measured 2026-09-18 | 0.727 | 1.442 | 0.148 | 0.144 | 710 ms |
-| 4 | Featherless Simple Jev, hosted | 0.716 | 0.488 | 0.176 | – | – |
-| – | Prior (always the most common answer) | 0.470 | 0.347 | 0.189 | 0.088 | – |
+| #   | Model                                                 | Accuracy ↑ | KL from gold ↓ | Brier ↓ | ECE ↓ | p50 latency |
+| --- | ----------------------------------------------------- | ---------- | -------------- | ------- | ----- | ----------- |
+| 1   | meraGPT Decider 1 (`sd-1`), hosted                    | 0.768      | 0.096          | 0.052   | 0.180 | 526 ms      |
+| 2   | Liquid AI d1 (`d1:free`), hosted, measured 2026-09-30 | 0.742      | 0.475          | 0.155   | 0.124 | 525 ms      |
+| 3   | TypeSafe jev 1.13.0, hosted, measured 2026-09-18      | 0.727      | 1.442          | 0.148   | 0.144 | 710 ms      |
+| 4   | Featherless Simple Jev, hosted                        | 0.716      | 0.488          | 0.176   | –     | –           |
+| –   | Prior (always the most common answer)                 | 0.470      | 0.347          | 0.189   | 0.088 | –           |
 
 The card's own comment on jev: "Its accuracy is near the 0.735 ceiling, but it puts nearly all its probability on one answer, which is where the KL gap comes from." [Chapter 9](09-confidence.md#what-calibration-means) returns to that gap. The latency column is the card's client against each hosted API, not a local measurement, and it is not the 466 ms we measured for jev from our own client.
 
@@ -209,20 +209,20 @@ jev's accuracy on this set is quoted three ways in September 2026: 0.727 on the 
 
 ollaya publishes its own runs on the same set, "measured by Ollaya", in its release notes between 24 and 28 September 2026:[^ollaya-rel]
 
-| ollaya tag | Accuracy on typed-decisions |
-|---|---|
-| `kev:9b` | 0.722 |
-| `winnow:e4b` | 0.722 |
-| `winnow:12b` | 0.702 |
-| `kev:4b` | 0.669 |
-| JevK5 | 0.625 |
-| `decider:2b` | 0.591 |
-| `nli` | 0.548 |
-| `decider:0.8b` | 0.506 |
-| `gliclass` | 0.477 |
-| `kev:0.8b` | 0.460 |
-| `laya:en` | 0.361 |
-| CLM | 0.357 |
+| ollaya tag     | Accuracy on typed-decisions |
+| -------------- | --------------------------- |
+| `kev:9b`       | 0.722                       |
+| `winnow:e4b`   | 0.722                       |
+| `winnow:12b`   | 0.702                       |
+| `kev:4b`       | 0.669                       |
+| JevK5          | 0.625                       |
+| `decider:2b`   | 0.591                       |
+| `nli`          | 0.548                       |
+| `decider:0.8b` | 0.506                       |
+| `gliclass`     | 0.477                       |
+| `kev:0.8b`     | 0.460                       |
+| `laya:en`      | 0.361                       |
+| CLM            | 0.357                       |
 
 ollaya leaves out laya's own figure of 0.766, because laya "was fine-tuned on this dataset".[^ollaya-site] The two lists agree with ours on some points and not on others. Both put winnow near the top and CLM near the bottom. On typed-decisions, `decider:0.8b` sits well below `kev:4b`; on our router set, decider-0.8b through its own readout (62/67) scored the same as kev-4b on translated text and above it on direct text. A board with four business workflows and a five-way router over FontLab tasks reward different things.
 
@@ -230,19 +230,21 @@ ollaya leaves out laya's own figure of 0.766, because laya "was fine-tuned on th
 
 The vLLM Semantic Router project published its Decision 1.0 family on 21 and 22 September 2026, with its own benchmark of 54 tasks and 3,766 questions. Its card reports:[^d1]
 
-| Model | Overall, Decision 1.0 benchmark |
-|---|---|
-| Decision-1.0-Eos-0.8B | 61.89 |
-| Kev 0.8B | 58.28 |
-| Qwen3.5-2B, letter readout | 57.24 |
-| Laya English | 51.03 |
+| Model                      | Overall, Decision 1.0 benchmark |
+| -------------------------- | ------------------------------- |
+| Decision-1.0-Eos-0.8B      | 61.89                           |
+| Kev 0.8B                   | 58.28                           |
+| Qwen3.5-2B, letter readout | 57.24                           |
+| Laya English               | 51.03                           |
 
 We ran Eos through ollaya as `decision:eos`: 57/67 translated and 56/67 direct, in 323 ms. That is below kev-0.8b in ollaya (60/67 and 62/67) and below vanilla Qwen3.5-2B on pcdServer (61/67 and 62/67), the opposite order from the card. The board is the publisher's own, and so is the set of tasks it chose.
 
 !!! quote "How it looked from the outside"
-    On 26 September 2026 Lijuan Tang and Yuemeng Zheng posted an audit of 28 papers on typed decision models, all posted between 19 and 24 September, in the ten days after jev's launch. Their abstract concludes that "the typed readout itself has not shown an independent accuracy advantage over comparable label-probability readouts. Jev's clearest gains are in latency and cost".[^audit]
+On 26 September 2026 Lijuan Tang and Yuemeng Zheng posted an audit of 28 papers on typed decision models, all posted between 19 and 24 September, in the ten days after jev's launch. Their abstract concludes that "the typed readout itself has not shown an independent accuracy advantage over comparable label-probability readouts. Jev's clearest gains are in latency and cost".[^audit]
 
-    Our table points the same way from a different direction. The best local rows read label probabilities: letter logits on slot and dohnuts, first-token probabilities on pcdServer. A vanilla Qwen3.5-4B read that way scored 63/67 and 64/67 without any decision training.
+```
+Our table points the same way from a different direction. The best local rows read label probabilities: letter logits on slot and dohnuts, first-token probabilities on pcdServer. A vanilla Qwen3.5-4B read that way scored 63/67 and 64/67 without any decision training.
+```
 
 ## What changed in September 2026
 
@@ -256,7 +258,7 @@ The first round of this benchmark had 208 methods, most of them vanilla and fine
 
 An engine is not a neutral container. The same GGUF file, read two ways, gives different answers:
 
---8<-- "tables/engines-same-model.html"
+--8\<-- "tables/engines-same-model.html"
 
 decider-0.8b scores 62/67 on dohnuts and 62/67 on slot. Both read the model where it was trained to answer: the logits of the option letters after `Answer: (`, divided by the checkpoint's temperature. The agreement is exact: on all 106 benchmark texts the two picked the same task, and their probabilities differed by at most 0.0004. They differ only in speed. dohnuts (Metal) took 52 ms per query, slot on llama-server 65 ms, and dohnuts on the CPU with eight threads 275 ms.
 
@@ -276,17 +278,17 @@ A five-way router over 67 queries decides nothing about your task. A model that 
 
 The same caution applies to the public boards in [Numbers others report](#numbers-others-report). Each measures its own question, and a model's rank moves from one board to the next. If a board and this chapter disagree about a model, the disagreement is information about the two questions, not an error in either. The only way to know how a model will do on your decision is to run it on your own labelled examples, which is what [chapter 5](05-method.md) describes and [chapter 9](09-confidence.md#a-fallback-gate) builds on.
 
-[^ts-models]: TypeSafe, "Models", documentation page, read 2026-09-30. <https://docs.typesafe.ai/models>
-[^winnow]: EldanRing, "Winnow-12B" model card, created 2026-09-20, read 2026-09-30. <https://huggingface.co/EldanRing/Winnow-12B>
-[^ollaya-rel]: ollaya-dev, "ollaya" release notes v0.3.0 to v0.7.4, 2026-09-24 to 2026-09-28. <https://github.com/ollaya-dev/ollaya/releases>
-[^ollaya-site]: ollaya, "ollaya.dev", project site, read 2026-09-30. <https://ollaya.dev>
-[^jevomni]: akhilaaa3, "Jev-Omni" model card, created 2026-09-20, read 2026-09-30. <https://huggingface.co/akhilaaa3/Jev-Omni>
-[^gliner]: fastino, "GLiNER2.5-Decide" model card, created 2026-09-23, read 2026-09-30. <https://huggingface.co/fastino/GLiNER2.5-Decide>
-[^julia]: SupersonicLabs, "Julia-1" model card, measured 2026-09-24, read 2026-09-30. <https://huggingface.co/SupersonicLabs/Julia-1>
-[^td]: LocalLLaMA, "typed-decisions" dataset card and leaderboard, created 2026-09-16, read 2026-09-30. <https://huggingface.co/datasets/LocalLLaMA/typed-decisions>
-[^d1]: vLLM Semantic Router, "Decision-1.0-Eos-0.8B" model card, created 2026-09-21, read 2026-09-30. <https://huggingface.co/llm-semantic-router/Decision-1.0-Eos-0.8B>
-[^audit]: Lijuan Tang and Yuemeng Zheng, "Typed Decision Models: An Early Evidence Audit and Evaluation Checklist", arXiv 2609.32160, 2026-09-26. <https://arxiv.org/abs/2609.32160>
-[^openai]: The New Stack, "OpenAI Decision API on Luna", 2026-09-29. <https://thenewstack.io/openai-decision-api-luna/>
+\[^ts-models\]: TypeSafe, "Models", documentation page, read 2026-09-30. <https://docs.typesafe.ai/models>
+\[^winnow\]: EldanRing, "Winnow-12B" model card, created 2026-09-20, read 2026-09-30. <https://huggingface.co/EldanRing/Winnow-12B>
+\[^ollaya-rel\]: ollaya-dev, "ollaya" release notes v0.3.0 to v0.7.4, 2026-09-24 to 2026-09-28. <https://github.com/ollaya-dev/ollaya/releases>
+\[^ollaya-site\]: ollaya, "ollaya.dev", project site, read 2026-09-30. <https://ollaya.dev>
+\[^jevomni\]: akhilaaa3, "Jev-Omni" model card, created 2026-09-20, read 2026-09-30. <https://huggingface.co/akhilaaa3/Jev-Omni>
+\[^gliner\]: fastino, "GLiNER2.5-Decide" model card, created 2026-09-23, read 2026-09-30. <https://huggingface.co/fastino/GLiNER2.5-Decide>
+\[^julia\]: SupersonicLabs, "Julia-1" model card, measured 2026-09-24, read 2026-09-30. <https://huggingface.co/SupersonicLabs/Julia-1>
+\[^td\]: LocalLLaMA, "typed-decisions" dataset card and leaderboard, created 2026-09-16, read 2026-09-30. <https://huggingface.co/datasets/LocalLLaMA/typed-decisions>
+\[^d1\]: vLLM Semantic Router, "Decision-1.0-Eos-0.8B" model card, created 2026-09-21, read 2026-09-30. <https://huggingface.co/llm-semantic-router/Decision-1.0-Eos-0.8B>
+\[^audit\]: Lijuan Tang and Yuemeng Zheng, "Typed Decision Models: An Early Evidence Audit and Evaluation Checklist", arXiv 2609.32160, 2026-09-26. <https://arxiv.org/abs/2609.32160>
+\[^openai\]: The New Stack, "OpenAI Decision API on Luna", 2026-09-29. <https://thenewstack.io/openai-decision-api-luna/>
 
 ## Additional System One readouts (3 October 2026)
 
@@ -320,7 +322,7 @@ supplied per call, with threshold 0.5. Four texts reproduce the upstream demo;
 sixteen add independent examples, three negative texts, four European-language
 texts and an emoji-prefixed text. One warm-up preceded the timed calls.
 
---8<-- "tables/coreai-pii.md"
+--8\<-- "tables/coreai-pii.md"
 
 The task counts exact `(label, matched text)` pairs, ignoring entity order.
 It is a small smoke benchmark, not a general privacy evaluation. It cannot

@@ -11,15 +11,15 @@ A model's size tells you less about how it will decide than the place its answer
 
 The family decides which engines can run the model. It also decides how much prompt work you have to do before its answers are worth reading.
 
-| family | where the answer comes from | engines in `ornotto` | engines and runtimes in the benchmark |
-|---|---|---|---|
-| dedicated | the model's own trained readout | dohnuts (decider, kev, Dohnuts), ollaya (its registry's models), pcdServer (as chat models) | jev, dohnuts, slot, pcdServer, ollaya, the authors' System One servers, llama.cpp embeddings, MLX, Core ML, Core AI, ONNX Runtime, PyTorch, ExecuTorch |
-| fine-tuned | the first token of each allowed value, under a chat template | pcdServer | pcdServer, slot (Hmm readout) |
-| vanilla | the first token of each allowed value, under a chat template | pcdServer | pcdServer |
+| family     | where the answer comes from                                  | engines in `ornotto`                                                                        | engines and runtimes in the benchmark                                                                                                                  |
+| ---------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| dedicated  | the model's own trained readout                              | dohnuts (decider, kev, Dohnuts), ollaya (its registry's models), pcdServer (as chat models) | jev, dohnuts, slot, pcdServer, ollaya, the authors' System One servers, llama.cpp embeddings, MLX, Core ML, Core AI, ONNX Runtime, PyTorch, ExecuTorch |
+| fine-tuned | the first token of each allowed value, under a chat template | pcdServer                                                                                   | pcdServer, slot (Hmm readout)                                                                                                                          |
+| vanilla    | the first token of each allowed value, under a chat template | pcdServer                                                                                   | pcdServer                                                                                                                                              |
 
 The best row of every model in the benchmark, grouped by family:
 
---8<-- "tables/families.html"
+--8\<-- "tables/families.html"
 
 ## A family tree
 
@@ -90,12 +90,12 @@ The dotted edges matter for the rest of this chapter. They are the evidence that
 
 The benchmark ran four sizes, from several converters:
 
-| model | GGUF source | licence | best result (translated / direct) |
-|---|---|---|---|
-| decider-0.8b | [DreamBlooms/decider-0.8b-GGUF](https://huggingface.co/DreamBlooms/decider-0.8b-GGUF), [mradermacher/decider-0.8b-GGUF](https://huggingface.co/mradermacher/decider-0.8b-GGUF) | Apache-2.0 | 62/67 and 62/67 on dohnuts (Metal), mradermacher `Q6_K`, 54 ms; the DreamBlooms `Q8_0` file `ornotto` registers: 62/67 and 61/67, 52 ms |
-| decider-2b | [DreamBlooms/decider-2b-GGUF](https://huggingface.co/DreamBlooms/decider-2b-GGUF), [cosetoenor/decider-2b-GGUF](https://huggingface.co/cosetoenor/decider-2b-GGUF) | Apache-2.0 | 59/67 and 62/67 on dohnuts (Metal); 60/60 on pcdServer |
-| decider-4b | [Mapika/decider-4b](https://huggingface.co/Mapika/decider-4b), in Mapika's PyTorch package | Apache-2.0 | 63/67 and 65/67, 348 ms |
-| decider-35b-a3b | [mradermacher/decider-35b-a3b-GGUF](https://huggingface.co/mradermacher/decider-35b-a3b-GGUF) | Apache-2.0 | 64/67 and 64/67 on dohnuts (Metal), 266 ms, 21 GB |
+| model           | GGUF source                                                                                                                                                                    | licence    | best result (translated / direct)                                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| decider-0.8b    | [DreamBlooms/decider-0.8b-GGUF](https://huggingface.co/DreamBlooms/decider-0.8b-GGUF), [mradermacher/decider-0.8b-GGUF](https://huggingface.co/mradermacher/decider-0.8b-GGUF) | Apache-2.0 | 62/67 and 62/67 on dohnuts (Metal), mradermacher `Q6_K`, 54 ms; the DreamBlooms `Q8_0` file `ornotto` registers: 62/67 and 61/67, 52 ms |
+| decider-2b      | [DreamBlooms/decider-2b-GGUF](https://huggingface.co/DreamBlooms/decider-2b-GGUF), [cosetoenor/decider-2b-GGUF](https://huggingface.co/cosetoenor/decider-2b-GGUF)             | Apache-2.0 | 59/67 and 62/67 on dohnuts (Metal); 60/60 on pcdServer                                                                                  |
+| decider-4b      | [Mapika/decider-4b](https://huggingface.co/Mapika/decider-4b), in Mapika's PyTorch package                                                                                     | Apache-2.0 | 63/67 and 65/67, 348 ms                                                                                                                 |
+| decider-35b-a3b | [mradermacher/decider-35b-a3b-GGUF](https://huggingface.co/mradermacher/decider-35b-a3b-GGUF)                                                                                  | Apache-2.0 | 64/67 and 64/67 on dohnuts (Metal), 266 ms, 21 GB                                                                                       |
 
 The DreamBlooms 2B build is a newer checkpoint with calibration-aware reinforcement learning and a temperature of 1.3. On this set it scores the same as the older 2B builds: calibration work shows up in the confidences, which the accuracy column does not see.
 
@@ -114,13 +114,13 @@ same_weights = ornotto.Decider("decider-0.8b", engine="pcd")  # pcdServer, as a 
 
 decider changed more than any other model while this book was being written. Its Python package, `decider-ai`, shipped 18 releases between 1.0.0 on 2026-09-22 and 1.8.0 on 2026-09-29.[^decider-pypi] The ones that matter for local use:
 
-| version | date | change |
-|---|---|---|
-| 1.4.0 | 2026-09-24 | temperatures per question type; decider-4b v2.1 and decider-2b v11 |
-| 1.5.0 | 2026-09-25 | a vLLM server |
-| 1.6.0 | 2026-09-27 | reads GGUF checkpoints, and GGUF files for decider-4b v2.1 and decider-2b v11 |
-| 1.7.0 | 2026-09-29 | decider-12b, on Gemma-4-12B-it |
-| 1.8.0 | 2026-09-29 | `temperature_by_options`, and two `decider-chat` repositories |
+| version | date       | change                                                                        |
+| ------- | ---------- | ----------------------------------------------------------------------------- |
+| 1.4.0   | 2026-09-24 | temperatures per question type; decider-4b v2.1 and decider-2b v11            |
+| 1.5.0   | 2026-09-25 | a vLLM server                                                                 |
+| 1.6.0   | 2026-09-27 | reads GGUF checkpoints, and GGUF files for decider-4b v2.1 and decider-2b v11 |
+| 1.7.0   | 2026-09-29 | decider-12b, on Gemma-4-12B-it                                                |
+| 1.8.0   | 2026-09-29 | `temperature_by_options`, and two `decider-chat` repositories                 |
 
 The temperature is where the recipe moved furthest. In our run, one number per checkpoint divided every logit. From 1.4.0 the temperature can depend on the question type, and from 1.8.0 on the number of options as well, following T(n) = max(min, a + b ln n), where n is the number of options and the temperature never falls below a fitted minimum.[^decider] A five-way router and a yes/no question on the same checkpoint no longer share one temperature. If you load a newer decider checkpoint in dohnuts, read its `decider.json` first to see which kind of temperature it carries.
 
@@ -140,26 +140,26 @@ ollaya's `kev:0.8b` reads the same LoRA and pointer head over Qwen3.5-0.8B-Base 
 
 kev started with a single 0.5B model on 2026-09-17 and grew into a family three days later: Kev-27B, Kev-9B, Kev-4B and Kev-0.8B, released together on 2026-09-20.[^kev] Each size has its own temperature, fitted after training:
 
-| model | fitted temperature |
-|---|---|
-| Kev-27B | 1.38 |
-| Kev-9B | 2.30 |
-| Kev-4B | 2.41 |
-| Kev-0.8B | 2.35 |
+| model    | fitted temperature |
+| -------- | ------------------ |
+| Kev-27B  | 1.38               |
+| Kev-9B   | 2.30               |
+| Kev-4B   | 2.41               |
+| Kev-0.8B | 2.35               |
 
 The spread is worth noticing. decider's 0.8B checkpoint divides by 1.03, and Kev-0.8B by 2.35. A temperature says how sharp the raw scores of one particular head were before calibration. It says nothing about which model is more accurate, and two readouts' temperatures are not comparable with each other. They matter when you compare the probabilities of two models: see [chapter 9](09-confidence.md#what-calibration-means).
 
 Like decider, kev states its provenance: "No Jev outputs were used for training."[^kev]
 
 !!! quote "How it looked from the outside"
-    kev trains in public. From 2026-09-26 its commits are numbered training rounds, each with a pass rule written down before the round runs. Not every round passes. Round 25 ended with "no candidate (0 of 8)", and round 26, on 2026-09-29, with "no candidate (0 of 4)".[^kev] Most model repositories publish only the checkpoints that worked. This one also publishes the ones that did not, which tells you how often a plausible change fails to beat the last model.
+kev trains in public. From 2026-09-26 its commits are numbered training rounds, each with a pass rule written down before the round runs. Not every round passes. Round 25 ended with "no candidate (0 of 8)", and round 26, on 2026-09-29, with "no candidate (0 of 4)".[^kev] Most model repositories publish only the checkpoints that worked. This one also publishes the ones that did not, which tells you how often a plausible change fails to beat the last model.
 
 ### Dohnuts
 
 [PsiACE/Dohnuts](https://huggingface.co/PsiACE/Dohnuts-0.1.0-0.8B) is the model dohnuts.cpp was first written for: Qwen3.5-0.8B with language LoRA adapters and one scalar head read at each candidate marker. It also takes images through an `mmproj` projector. `ornotto` registers it as `dohnuts-0.8b`.
 
 !!! warning "Non-commercial weights"
-    The Dohnuts weights are licensed CC-BY-NC-SA-4.0. The engine is Apache-2.0, the weights are not. Dohnuts was not benchmarked here and is not the `ornotto` default.
+The Dohnuts weights are licensed CC-BY-NC-SA-4.0. The engine is Apache-2.0, the weights are not. Dohnuts was not benchmarked here and is not the `ornotto` default.
 
 On 2026-09-29 the dohnuts.cpp authors added a second model to the family: [Linnaeus-0.1.0-2B](https://huggingface.co/DreamBlooms/Linnaeus-0.1.0-2B-GGUF), Qwen3.5-2B with a rank-8 LoRA, published as F16, Q8_0 and Q4_K_M GGUF files with an `mmproj` projector and its own profile, `linnaeus.json`.[^linnaeus] It arrived after our benchmark runs, so it is not in the tables and not registered in `ornotto`. Upstream dohnuts.cpp gained its Linnaeus support in the same week. The October bundled dohnuts includes the upstream Linnaeus profile; this model remains unmeasured and unregistered ([chapter 12](12-choosing.md#contributing-upstream)).
 
@@ -183,29 +183,29 @@ Several open models were built to be compared with jev, and some carry a version
 
 A second benchmark round added decision models that the first round did not cover. Several were published as open alternatives to jev, and some say so in their names. They use the readouts described in [chapter 3](03-engines.md#a-linear-head-on-a-hidden-state-jev-omni), from letter logits to contrastive heads, and each ran on the runtime its authors provide. The licences are taken from the model cards.
 
-| model | what it is | source | licence | best result (translated / direct, ms/query) |
-|---|---|---|---|---|
-| rune-26b-a4b | Gemma 4 26B-A4B mixture of experts, option-letter readout | [surogate/rune-26b-a4b-GGUF](https://huggingface.co/surogate/rune-26b-a4b-GGUF), version 1 (gated) | Apache-2.0 | 65/67 and 57/67, Q3_K_M on slot, 367 ms |
-| winnow-12b | Gemma 4 12B, option-label logits | EldanRing, through ollaya's `winnow:12b` | Apache-2.0 | 64/67 and 65/67, Q8_0 in ollaya, 891 ms |
-| neohorse-4b | NeoHorse-1-4B, packed prefill with a pointer head | [TokenRhythm/NeoHorse-Jev-4B-GGUF](https://huggingface.co/TokenRhythm/NeoHorse-Jev-4B-GGUF) | Apache-2.0 | 64/67 and 64/67, Q8_0, 273 ms |
-| jev-omni | Gemma 4 12B-class, 256-way head on the last hidden state | [akhilaaa3/Jev-Omni](https://huggingface.co/akhilaaa3/Jev-Omni), as [GGUF](https://huggingface.co/ngquocvinh/Jev-Omni-GGUF) and [MLX](https://huggingface.co/Ruiruiz30/Jev-Omni-MLX-4bit) | Apache-2.0 | 64/67 and 64/67, Q3_K_M, 1,222 ms |
-| openjev-35b-a3b | Qwen3.5-35B-A3B, option-letter readout, uncalibrated | [apus-ailab/APUS-OpenJev-v1-35B-A3B-GGUF](https://huggingface.co/apus-ailab/APUS-OpenJev-v1-35B-A3B-GGUF), and an MLX 4-bit build | Apache-2.0 | 63/67 and 64/67 on pcdServer, 297 ms |
-| jeb-35b-a3b | Qwen3.6-35B-A3B, softmax restricted to the answer tokens | [szybkie-ai/jeb-35b-a3b](https://huggingface.co/szybkie-ai/jeb-35b-a3b), GGUF by mradermacher | Apache-2.0 weights, MIT code | 63/67 and 63/67, Q3_K_M, 333 ms |
-| lev-4b | LoRA on Qwen3.5-4B, one-token option codes | [interfaze-ai/lev](https://huggingface.co/interfaze-ai/lev) | Apache-2.0 | 63/67 and 64/67, 2,204 ms |
-| jevk5-4b | Qwen3.5-4B, option-letter readout | [alibiserikbay/JevK5-GGUF](https://huggingface.co/alibiserikbay/JevK5-GGUF) | Apache-2.0 | 62/67 and 63/67, Q4_K_M on slot, 351 ms |
-| imajev-4b | LoRA on Qwen3.5-4B, 256-code readout | [mohit67890/imajev-4b](https://huggingface.co/mohit67890/imajev-4b) | Apache-2.0 | 62/67 and 64/67, 363 ms |
-| gliner25-decide | DeBERTa-v3-large with a label head, English only | [fastino/GLiNER2.5-Decide](https://huggingface.co/fastino/GLiNER2.5-Decide), as Core AI, ONNX and Core ML builds | Apache-2.0 (DeBERTa-v3: MIT) | 61/67, Core AI, 27 ms |
-| leo-1.7b | LoRA on Qwen3-1.7B-Base, listwise pointer head | [Suparva/leo-1.7b](https://huggingface.co/Suparva/leo-1.7b) | Apache-2.0 | 57/67 and 62/67, 136 ms |
-| von | ModernBERT-large, order-invariant option markers, English only | [wfzyx/von](https://huggingface.co/wfzyx/von): 1.2 as ONNX, 1.1 in ollaya | Apache-2.0 | 57/67, ONNX, 53 ms |
-| decision-eos | Qwen3.5-0.8B with an endpoint head | vLLM Semantic Router, through ollaya's `decision:eos` | Apache-2.0 | 57/67 and 56/67, 323 ms |
-| semif-4b-nli | Qwen3.5-4B entailment cross-encoder | [jacksodj/semif-4b-nli-v5-mlx](https://huggingface.co/jacksodj/semif-4b-nli-v5-mlx) | MIT | 51/67 and 49/67, 121 ms |
-| clm-8b | Qwen3-8B encoder with contrastive heads | [czl/CLM-v0.1-8B-GGUF](https://huggingface.co/czl/CLM-v0.1-8B-GGUF), MLX builds, ollaya's `clm:8b` | Apache-2.0 | 39/67 and 28/67, Q8_0, 108 ms |
-| decima-small | multilingual late-interaction encoder | [amyrmahdy/decima-small](https://huggingface.co/amyrmahdy/decima-small) | Apache-2.0 | 37/67 and 38/67, int8, 12 ms |
-| pulse-decide-150m | ModernBERT-base pair cross-encoder, English only | [RouterML/pulse-decide-150m](https://huggingface.co/RouterML/pulse-decide-150m) | Pulse Research Preview Licence | 34/67, 18 ms |
-| lumma-fev-0.6b | 0.6B decoder trained from scratch, pointer head | [FrontiersMind/Lumma-fev-0.6b](https://huggingface.co/FrontiersMind/Lumma-fev-0.6b) | Apache-2.0 | 33/67 and 28/67, 70 ms |
-| julia-1 | mmBERT-small with a laya-style head | [SupersonicLabs/Julia-1](https://huggingface.co/SupersonicLabs/Julia-1) | Apache-2.0 | 31/67 and 31/67, MLX, 6.8 ms |
-| gliclass-large | DeBERTa-v3-large zero-shot classifier, Knowledgator | through ollaya's `gliclass:large` | Apache-2.0 | 26/67, 60 ms |
-| nli-modernbert-large | ModernBERT-large zero-shot NLI, Moritz Laurer | through ollaya's `nli:modernbert-large` | Apache-2.0 | 20/67, 23 ms |
+| model                | what it is                                                     | source                                                                                                                                                                                    | licence                        | best result (translated / direct, ms/query) |
+| -------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------- |
+| rune-26b-a4b         | Gemma 4 26B-A4B mixture of experts, option-letter readout      | [surogate/rune-26b-a4b-GGUF](https://huggingface.co/surogate/rune-26b-a4b-GGUF), version 1 (gated)                                                                                        | Apache-2.0                     | 65/67 and 57/67, Q3_K_M on slot, 367 ms     |
+| winnow-12b           | Gemma 4 12B, option-label logits                               | EldanRing, through ollaya's `winnow:12b`                                                                                                                                                  | Apache-2.0                     | 64/67 and 65/67, Q8_0 in ollaya, 891 ms     |
+| neohorse-4b          | NeoHorse-1-4B, packed prefill with a pointer head              | [TokenRhythm/NeoHorse-Jev-4B-GGUF](https://huggingface.co/TokenRhythm/NeoHorse-Jev-4B-GGUF)                                                                                               | Apache-2.0                     | 64/67 and 64/67, Q8_0, 273 ms               |
+| jev-omni             | Gemma 4 12B-class, 256-way head on the last hidden state       | [akhilaaa3/Jev-Omni](https://huggingface.co/akhilaaa3/Jev-Omni), as [GGUF](https://huggingface.co/ngquocvinh/Jev-Omni-GGUF) and [MLX](https://huggingface.co/Ruiruiz30/Jev-Omni-MLX-4bit) | Apache-2.0                     | 64/67 and 64/67, Q3_K_M, 1,222 ms           |
+| openjev-35b-a3b      | Qwen3.5-35B-A3B, option-letter readout, uncalibrated           | [apus-ailab/APUS-OpenJev-v1-35B-A3B-GGUF](https://huggingface.co/apus-ailab/APUS-OpenJev-v1-35B-A3B-GGUF), and an MLX 4-bit build                                                         | Apache-2.0                     | 63/67 and 64/67 on pcdServer, 297 ms        |
+| jeb-35b-a3b          | Qwen3.6-35B-A3B, softmax restricted to the answer tokens       | [szybkie-ai/jeb-35b-a3b](https://huggingface.co/szybkie-ai/jeb-35b-a3b), GGUF by mradermacher                                                                                             | Apache-2.0 weights, MIT code   | 63/67 and 63/67, Q3_K_M, 333 ms             |
+| lev-4b               | LoRA on Qwen3.5-4B, one-token option codes                     | [interfaze-ai/lev](https://huggingface.co/interfaze-ai/lev)                                                                                                                               | Apache-2.0                     | 63/67 and 64/67, 2,204 ms                   |
+| jevk5-4b             | Qwen3.5-4B, option-letter readout                              | [alibiserikbay/JevK5-GGUF](https://huggingface.co/alibiserikbay/JevK5-GGUF)                                                                                                               | Apache-2.0                     | 62/67 and 63/67, Q4_K_M on slot, 351 ms     |
+| imajev-4b            | LoRA on Qwen3.5-4B, 256-code readout                           | [mohit67890/imajev-4b](https://huggingface.co/mohit67890/imajev-4b)                                                                                                                       | Apache-2.0                     | 62/67 and 64/67, 363 ms                     |
+| gliner25-decide      | DeBERTa-v3-large with a label head, English only               | [fastino/GLiNER2.5-Decide](https://huggingface.co/fastino/GLiNER2.5-Decide), as Core AI, ONNX and Core ML builds                                                                          | Apache-2.0 (DeBERTa-v3: MIT)   | 61/67, Core AI, 27 ms                       |
+| leo-1.7b             | LoRA on Qwen3-1.7B-Base, listwise pointer head                 | [Suparva/leo-1.7b](https://huggingface.co/Suparva/leo-1.7b)                                                                                                                               | Apache-2.0                     | 57/67 and 62/67, 136 ms                     |
+| von                  | ModernBERT-large, order-invariant option markers, English only | [wfzyx/von](https://huggingface.co/wfzyx/von): 1.2 as ONNX, 1.1 in ollaya                                                                                                                 | Apache-2.0                     | 57/67, ONNX, 53 ms                          |
+| decision-eos         | Qwen3.5-0.8B with an endpoint head                             | vLLM Semantic Router, through ollaya's `decision:eos`                                                                                                                                     | Apache-2.0                     | 57/67 and 56/67, 323 ms                     |
+| semif-4b-nli         | Qwen3.5-4B entailment cross-encoder                            | [jacksodj/semif-4b-nli-v5-mlx](https://huggingface.co/jacksodj/semif-4b-nli-v5-mlx)                                                                                                       | MIT                            | 51/67 and 49/67, 121 ms                     |
+| clm-8b               | Qwen3-8B encoder with contrastive heads                        | [czl/CLM-v0.1-8B-GGUF](https://huggingface.co/czl/CLM-v0.1-8B-GGUF), MLX builds, ollaya's `clm:8b`                                                                                        | Apache-2.0                     | 39/67 and 28/67, Q8_0, 108 ms               |
+| decima-small         | multilingual late-interaction encoder                          | [amyrmahdy/decima-small](https://huggingface.co/amyrmahdy/decima-small)                                                                                                                   | Apache-2.0                     | 37/67 and 38/67, int8, 12 ms                |
+| pulse-decide-150m    | ModernBERT-base pair cross-encoder, English only               | [RouterML/pulse-decide-150m](https://huggingface.co/RouterML/pulse-decide-150m)                                                                                                           | Pulse Research Preview Licence | 34/67, 18 ms                                |
+| lumma-fev-0.6b       | 0.6B decoder trained from scratch, pointer head                | [FrontiersMind/Lumma-fev-0.6b](https://huggingface.co/FrontiersMind/Lumma-fev-0.6b)                                                                                                       | Apache-2.0                     | 33/67 and 28/67, 70 ms                      |
+| julia-1              | mmBERT-small with a laya-style head                            | [SupersonicLabs/Julia-1](https://huggingface.co/SupersonicLabs/Julia-1)                                                                                                                   | Apache-2.0                     | 31/67 and 31/67, MLX, 6.8 ms                |
+| gliclass-large       | DeBERTa-v3-large zero-shot classifier, Knowledgator            | through ollaya's `gliclass:large`                                                                                                                                                         | Apache-2.0                     | 26/67, 60 ms                                |
+| nli-modernbert-large | ModernBERT-large zero-shot NLI, Moritz Laurer                  | through ollaya's `nli:modernbert-large`                                                                                                                                                   | Apache-2.0                     | 20/67, 23 ms                                |
 
 An empty direct score means the model was trained on English only, so only the translated text was sent to it.
 
@@ -232,24 +232,28 @@ Cloudflare's [Clef](https://huggingface.co/Cloudflare/clef) (Qwen3.8-27B) and [C
 A decision model has three things you might need to clear before shipping it: the licence of its weights, the licence of its base model, and where its training labels came from. The table above takes the first from each model card. The other two need a closer look.
 
 !!! warning "Non-commercial and research licences"
-    Most models in this chapter are Apache-2.0 or MIT. The exceptions:
+Most models in this chapter are Apache-2.0 or MIT. The exceptions:
 
-    - **Dohnuts** weights are CC-BY-NC-SA-4.0 ([above](#dohnuts)).
-    - **openjev/openjev**, an open jev alternative published on 2026-09-20, is CC-BY-NC-4.0.[^openjev] It is not the same model as APUS-OpenJev from `apus-ailab`, which is Apache-2.0 and is in our tables. The names are close enough to confuse.
-    - **Pulse Decide 150M** uses a research-preview licence.
-    - **Qwen2.5-3B, Qwen2.5-Coder-3B and Qwen1.5** carry Qwen research licences ([below](#vanilla-models)).
+```
+- **Dohnuts** weights are CC-BY-NC-SA-4.0 ([above](#dohnuts)).
+- **openjev/openjev**, an open jev alternative published on 2026-09-20, is CC-BY-NC-4.0.[^openjev] It is not the same model as APUS-OpenJev from `apus-ailab`, which is Apache-2.0 and is in our tables. The names are close enough to confuse.
+- **Pulse Decide 150M** uses a research-preview licence.
+- **Qwen2.5-3B, Qwen2.5-Coder-3B and Qwen1.5** carry Qwen research licences ([below](#vanilla-models)).
+```
 
 !!! warning "Models trained on jev's answers"
-    TypeSafe's Master Customer Agreement, in the version marked "Last updated Sep 23, 2026", says in §2.3(b) that a customer may not use the service or its output "to perform model distillation, train a model to imitate the output of the Services", or build a competing product.[^mca] We do not know whether that clause was new on 2026-09-23 or already in the earlier text.
+TypeSafe's Master Customer Agreement, in the version marked "Last updated Sep 23, 2026", says in §2.3(b) that a customer may not use the service or its output "to perform model distillation, train a model to imitate the output of the Services", or build a competing product.[^mca] We do not know whether that clause was new on 2026-09-23 or already in the earlier text.
 
-    Two days before that date, on 2026-09-21, the dataset `SargeDev/jev-distill-corpus-v3` was published under Apache-2.0. It has 740,957 rows, and its 498,010-row `yuri_v3` part carries the note "Labels distilled from Jev 1.13 (TypeSafe) via OpenRouter".[^corpus] The models `autotrust/JEV-9B` and `JEV-27B` describe themselves as "student of TypeSafe Jev 1.13" and train on that corpus.[^jev9b]
+```
+Two days before that date, on 2026-09-21, the dataset `SargeDev/jev-distill-corpus-v3` was published under Apache-2.0. It has 740,957 rows, and its 498,010-row `yuri_v3` part carries the note "Labels distilled from Jev 1.13 (TypeSafe) via OpenRouter".[^corpus] The models `autotrust/JEV-9B` and `JEV-27B` describe themselves as "student of TypeSafe Jev 1.13" and train on that corpus.[^jev9b]
 
-    The dataset's Apache-2.0 licence covers what its publisher can license. It does not settle whether the labels could be produced under TypeSafe's terms in the first place. None of these models is in our benchmark or in `ornotto`.
+The dataset's Apache-2.0 licence covers what its publisher can license. It does not settle whether the labels could be produced under TypeSafe's terms in the first place. None of these models is in our benchmark or in `ornotto`.
+```
 
 The models we did run say where their labels came from when their READMEs address it. decider's teacher is a local Qwen3.5-27B, and its README says "Nothing was distilled from Jev". kev's README says "No Jev outputs were used for training". For the others, the model card is the only source, and a card that says nothing about training data leaves the question open.
 
 !!! quote "How it looked from the outside"
-    The copies came fast. On the Hacker News thread for ollaya on 2026-09-25, a commenter asked how long open source had taken to copy the idea: "what, like 2 weeks?"[^hn-ollaya] The question was fair. Every model in our benchmark that was trained to answer System One questions first appeared on Hugging Face between 2026-09-16 and 2026-09-29, in the fortnight after jev's launch on 2026-09-15.
+The copies came fast. On the Hacker News thread for ollaya on 2026-09-25, a commenter asked how long open source had taken to copy the idea: "what, like 2 weeks?"[^hn-ollaya] The question was fair. Every model in our benchmark that was trained to answer System One questions first appeared on Hugging Face between 2026-09-16 and 2026-09-29, in the fortnight after jev's launch on 2026-09-15.
 
 ## Fine-tuned models
 
@@ -303,20 +307,20 @@ On JevBench v1.5.2, the first place went to Cygnet, a frozen, stock Gemma-4-12B-
 
 These are other people's numbers, on scales unlike ours and unlike each other's. The table is here to show order within each board, not to compare boards:
 
-| board, version, date read | system | what it is | score |
-|---|---|---|---|
-| JevBench v1.5.2, read 2026-09-29 | Cygnet | stock Gemma-4-12B-it, letter readout | 73.7 (#1) |
-| | Winnow-12B Q8 | Gemma 4 fine-tune | 73.2 (#2) |
-| | Jev 1.13.0 | hosted | 72.1 (#3) |
-| | decider-4b v2 | Qwen3.5 fine-tune | 71.3 (#7) |
-| Decision Index v0.2.1, 2026-09-28 | Jev 1.13.0 | hosted, listed separately | 57.91 |
-| | rune 26B-A4B v3 | Gemma 4 fine-tune | 57.44 (#1) |
-| | decider-chat-gemma4-31b | stock Gemma-4-31B-it, decider readout | 57.33 (#2) |
-| | AutoJev-27B | open 27B model by Denis Yarats | 56.40 (#3) |
-| | decider-chat-qwen3.6-27b | stock Qwen3.6-27B, decider readout | 51.35 (#8) |
-| | decider-35b-a3b, NVFP4 | Qwen3.5 fine-tune | 47.11 (#12) |
-| | decider-4b | Qwen3.5 fine-tune | 40.70 (#19) |
-| | decider-2b | Qwen3.5 fine-tune | 28.97 (#37) |
+| board, version, date read         | system                   | what it is                            | score       |
+| --------------------------------- | ------------------------ | ------------------------------------- | ----------- |
+| JevBench v1.5.2, read 2026-09-29  | Cygnet                   | stock Gemma-4-12B-it, letter readout  | 73.7 (#1)   |
+|                                   | Winnow-12B Q8            | Gemma 4 fine-tune                     | 73.2 (#2)   |
+|                                   | Jev 1.13.0               | hosted                                | 72.1 (#3)   |
+|                                   | decider-4b v2            | Qwen3.5 fine-tune                     | 71.3 (#7)   |
+| Decision Index v0.2.1, 2026-09-28 | Jev 1.13.0               | hosted, listed separately             | 57.91       |
+|                                   | rune 26B-A4B v3          | Gemma 4 fine-tune                     | 57.44 (#1)  |
+|                                   | decider-chat-gemma4-31b  | stock Gemma-4-31B-it, decider readout | 57.33 (#2)  |
+|                                   | AutoJev-27B              | open 27B model by Denis Yarats        | 56.40 (#3)  |
+|                                   | decider-chat-qwen3.6-27b | stock Qwen3.6-27B, decider readout    | 51.35 (#8)  |
+|                                   | decider-35b-a3b, NVFP4   | Qwen3.5 fine-tune                     | 47.11 (#12) |
+|                                   | decider-4b               | Qwen3.5 fine-tune                     | 40.70 (#19) |
+|                                   | decider-2b               | Qwen3.5 fine-tune                     | 28.97 (#37) |
 
 Both sets of figures are as the decider README reports them. Its authors did not run either board themselves, and neither did we.[^decider] [Chapter 5](05-method.md#other-public-boards) describes how each board scores.
 
@@ -350,20 +354,20 @@ jev itself did not change: 1.13.0 was the only version all month.
 
 [Chapter 7](07-quantization.md) shows how far each family can be quantized, and [chapter 12](12-choosing.md) turns these results into a choice.
 
-[^neohorse]: TokenRhythm, "NeoHorse-Jev-4B" model card, 2026-09-23; ngquocvinh, "NeoHorse-1-4B-GGUF" model card, 2026-09-13. Read 2026-09-30. <https://huggingface.co/TokenRhythm/NeoHorse-Jev-4B>, <https://huggingface.co/ngquocvinh/NeoHorse-1-4B-GGUF>
-[^decider-pypi]: PyPI, "decider-ai" release history, 2026-09-22 to 2026-09-29. Read 2026-09-30. <https://pypi.org/project/decider-ai/>
-[^decider]: Mapika, "decider" README, What's new and Standing sections. Read 2026-09-30. <https://github.com/Mapika/decider>
-[^decider2b]: Hugging Face, "Mapika/decider-2b" model page, download count. Read 2026-09-30. <https://huggingface.co/Mapika/decider-2b>
-[^kev]: Jared Palmer, "kev" README, releases and commit history, 2026-09-17 to 2026-09-29. Read 2026-09-30. <https://github.com/jaredpalmer/kev>
-[^linnaeus]: DreamBlooms, "Linnaeus-0.1.0-2B-GGUF" model card and dohnuts.cpp commit history, 2026-09-29. <https://huggingface.co/DreamBlooms/Linnaeus-0.1.0-2B-GGUF>, <https://github.com/DreamBlooms/dohnuts.cpp>
-[^laya]: NandhaKishorM, "laya" repository and releases, 2026-09-18 to 2026-09-29. Read 2026-09-30. <https://github.com/NandhaKishorM/laya>
-[^tsmodels]: TypeSafe, "Models", documentation page. Read 2026-09-30. <https://docs.typesafe.ai/models>
-[^ollaya]: ollaya, release notes v0.1.0 to v0.7.5, 2026-09-23 to 2026-09-28. <https://github.com/ollaya-dev/ollaya/releases>
-[^decision1]: vLLM Semantic Router, "Decision-1.0-Eos-0.8B" model card, 2026-09-21. Read 2026-09-30. <https://huggingface.co/llm-semantic-router/Decision-1.0-Eos-0.8B>
-[^openjev]: openjev, "openjev" model card, 2026-09-20. Read 2026-09-30. <https://huggingface.co/openjev/openjev>
-[^mca]: TypeSafe, "Master Customer Agreement", last updated 2026-09-23. Read 2026-09-30. <https://typesafe.ai/legal/mca>
-[^corpus]: SargeDev, "jev-distill-corpus-v3" dataset card, 2026-09-21. Read 2026-09-30. <https://huggingface.co/datasets/SargeDev/jev-distill-corpus-v3>
-[^jev9b]: autotrust, "JEV-9B" model card. Read 2026-09-30. <https://huggingface.co/autotrust/JEV-9B>
-[^hn-ollaya]: Hacker News, discussion of the ollaya launch, comment by pradn, 2026-09-25. <https://news.ycombinator.com/item?id=49848269>
-[^cygnet]: blockbrain-ai, "cygnet-recipe" repository, 2026-09-24. <https://github.com/blockbrain-ai/cygnet-recipe>
-[^audit]: Lijuan Tang and Yuemeng Zheng, "Typed Decision Models: An Early Evidence Audit and Evaluation Checklist", arXiv 2609.32160, 2026-09-26. <https://arxiv.org/abs/2609.32160>
+\[^neohorse\]: TokenRhythm, "NeoHorse-Jev-4B" model card, 2026-09-23; ngquocvinh, "NeoHorse-1-4B-GGUF" model card, 2026-09-13. Read 2026-09-30. <https://huggingface.co/TokenRhythm/NeoHorse-Jev-4B>, <https://huggingface.co/ngquocvinh/NeoHorse-1-4B-GGUF>
+\[^decider-pypi\]: PyPI, "decider-ai" release history, 2026-09-22 to 2026-09-29. Read 2026-09-30. <https://pypi.org/project/decider-ai/>
+\[^decider\]: Mapika, "decider" README, What's new and Standing sections. Read 2026-09-30. <https://github.com/Mapika/decider>
+\[^decider2b\]: Hugging Face, "Mapika/decider-2b" model page, download count. Read 2026-09-30. <https://huggingface.co/Mapika/decider-2b>
+\[^kev\]: Jared Palmer, "kev" README, releases and commit history, 2026-09-17 to 2026-09-29. Read 2026-09-30. <https://github.com/jaredpalmer/kev>
+\[^linnaeus\]: DreamBlooms, "Linnaeus-0.1.0-2B-GGUF" model card and dohnuts.cpp commit history, 2026-09-29. <https://huggingface.co/DreamBlooms/Linnaeus-0.1.0-2B-GGUF>, <https://github.com/DreamBlooms/dohnuts.cpp>
+\[^laya\]: NandhaKishorM, "laya" repository and releases, 2026-09-18 to 2026-09-29. Read 2026-09-30. <https://github.com/NandhaKishorM/laya>
+\[^tsmodels\]: TypeSafe, "Models", documentation page. Read 2026-09-30. <https://docs.typesafe.ai/models>
+\[^ollaya\]: ollaya, release notes v0.1.0 to v0.7.5, 2026-09-23 to 2026-09-28. <https://github.com/ollaya-dev/ollaya/releases>
+\[^decision1\]: vLLM Semantic Router, "Decision-1.0-Eos-0.8B" model card, 2026-09-21. Read 2026-09-30. <https://huggingface.co/llm-semantic-router/Decision-1.0-Eos-0.8B>
+\[^openjev\]: openjev, "openjev" model card, 2026-09-20. Read 2026-09-30. <https://huggingface.co/openjev/openjev>
+\[^mca\]: TypeSafe, "Master Customer Agreement", last updated 2026-09-23. Read 2026-09-30. <https://typesafe.ai/legal/mca>
+\[^corpus\]: SargeDev, "jev-distill-corpus-v3" dataset card, 2026-09-21. Read 2026-09-30. <https://huggingface.co/datasets/SargeDev/jev-distill-corpus-v3>
+\[^jev9b\]: autotrust, "JEV-9B" model card. Read 2026-09-30. <https://huggingface.co/autotrust/JEV-9B>
+\[^hn-ollaya\]: Hacker News, discussion of the ollaya launch, comment by pradn, 2026-09-25. <https://news.ycombinator.com/item?id=49848269>
+\[^cygnet\]: blockbrain-ai, "cygnet-recipe" repository, 2026-09-24. <https://github.com/blockbrain-ai/cygnet-recipe>
+\[^audit\]: Lijuan Tang and Yuemeng Zheng, "Typed Decision Models: An Early Evidence Audit and Evaluation Checklist", arXiv 2609.32160, 2026-09-26. <https://arxiv.org/abs/2609.32160>

@@ -12,8 +12,8 @@ Documentation-first pages use **local MaterialX navigation and local search** wh
 
 ## Configuration and destinations
 
-| Configuration | Role | Destination |
-|---|---|---|
+| Configuration             | Role                                                           | Destination                  |
+| ------------------------- | -------------------------------------------------------------- | ---------------------------- |
 | `src_docs/properdocs.yml` | active publication configuration outside sibling checkout root | https://fontlab.org/ornotto/ |
 
 ## Build and publish responsibility
